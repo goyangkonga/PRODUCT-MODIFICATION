@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MOLD CPK ANALYZER</title>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg0: #06060f;
+  --bg1: #0d0d1a;
+  --bg2: #1e293b;
+  --border: #1e293b;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --faint: #334155;
+  --accent: #3b82f6;
+  --cyan: #06b6d4;
+  --purple: #8b5cf6;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --mono: 'Space Mono', 'Courier New', monospace;
+}
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--bg0) 0%, #0b0b1a 60%, #060f0b 100%);
+  font-family: var(--mono);
+  color: var(--text);
+  font-size: 13px;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(#1a1a2e14 1px, transparent 1px),
+    linear-gradient(90deg, #1a1a2e14 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 99px; }
+
+/* ── Header ───────────────────────────────────────────────── */
+#header {
+  position: sticky; top: 0; z-index: 20;
+  border-bottom: 1px solid #1e293b88;
+  background: #06060fcc;
+  backdrop-filter: blur(16px);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 54px;
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-icon {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  border-radius: 8px; padding: 6px 10px; font-size: 17px; line-height: 1;
+}
+.header-title { font-size: 13px; font-weight: 700; letter-spacing: 2.5px; color: #f1f5f9; }
+.header-sub { font-size: 8px; color: var(--faint); letter-spacing: 3px; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ── Stage Nav ────────────────────────────────────────────── */
+#stage-nav {
+  border-bottom: 1px solid #1e293b55;
+  position: relative; z-index: 10;
+  display: flex; padding: 0 24px;
+}
+.stage-btn {
+  border: none; border-bottom: 2px solid transparent;
+  color: var(--faint); padding: 13px 20px;
+  font-size: 10px; letter-spacing: 1.5px; font-weight: 700;
+  background: none; cursor: default;
+  transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono);
+}
+.stage-btn.active { border-bottom-color: var(--accent); color: #60a5fa; }
+.stage-btn.done { color: var(--muted); cursor: pointer; }
+.stage-btn.clickable { cursor: pointer; }
+.stage-btn .check { color: var(--green); font-size: 8px; }
+
+/* ── Main ─────────────────────────────────────────────────── */
+#main { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn {
+  padding: 7px 14px; border-radius: 8px; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; border: none; cursor: pointer;
+  font-family: var(--mono); transition: all 0.25s; display: inline-flex;
+  align-items: center; gap: 6px;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--cyan)); color: #fff; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:disabled { background: var(--bg2); color: var(--faint); cursor: wait; }
+.btn-purple { background: linear-gradient(135deg, var(--purple), var(--cyan)); color: #fff; }
+.btn-purple:hover { opacity: 0.9; }
+.btn-ghost { background: none; border: 1px solid #ffffff12; color: var(--muted); }
+.btn-ghost:hover { background: #ffffff08; }
+.btn-outline { background: none; border: 1px solid #33415533; color: var(--faint); }
+.btn-outline:hover { border-color: #33415588; }
+.btn-green { background: #10b98118; border: 1px solid #10b98150; color: var(--green); }
+.btn-draw { background: none; border: 1px solid #33415544; color: var(--muted); }
+.btn-draw.active { background: #8b5cf622; border: 2px solid var(--purple); color: var(--purple); }
+.btn-full { width: 100%; justify-content: center; padding: 11px; font-size: 11px; }
+
+/* ── Cards ────────────────────────────────────────────────── */
+.card {
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg1);
+}
+.card-p { padding: 16px; }
+
+/* ── Error banner ─────────────────────────────────────────── */
+#error-banner {
+  background: #ef444415; border: 1px solid #ef444440;
+  border-radius: 10px; padding: 10px 16px; color: var(--red);
+  font-size: 11px; margin-bottom: 16px;
+  display: none; justify-content: space-between; align-items: center;
+}
+#error-banner.show { display: flex; }
+#error-banner button { background: none; border: none; color: var(--red); cursor: pointer; font-size: 16px; }
+
+/* ── Stages ───────────────────────────────────────────────── */
+.stage { display: none; }
+.stage.active { display: block; }
+
+/* ── Upload drop zone ─────────────────────────────────────── */
+#dropzone {
+  border: 2px dashed var(--border); border-radius: 16px;
+  padding: 64px 40px; cursor: pointer; background: var(--bg1);
+  transition: all 0.3s; text-align: center;
+}
+#dropzone:hover, #dropzone.drag { border-color: #3b82f688; }
+#dropzone-icon { font-size: 44px; margin-bottom: 14px; }
+#dropzone-title { font-size: 14px; font-weight: 700; color: var(--faint); margin-bottom: 6px; }
+#dropzone-sub { font-size: 10px; color: #1e293b; letter-spacing: 1px; }
+
+/* ── PDF viewer layout ────────────────────────────────────── */
+#viewer-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 18px;
+  align-items: start;
+}
+#canvas-area { display: flex; flex-direction: column; gap: 10px; }
+#toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar-group {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 10px;
+}
+.toolbar-group button {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--mono); font-size: 16px;
+  color: var(--muted); transition: color 0.2s;
+}
+.toolbar-group button:hover { color: var(--text); }
+.toolbar-group button:disabled { color: var(--faint); cursor: default; }
+.toolbar-group span { font-size: 10px; color: var(--muted); min-width: 48px; text-align: center; }
+
+#canvas-scroll {
+  overflow: auto; max-height: calc(100vh - 200px);
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg1); position: relative;
+}
+#canvas-wrap {
+  position: relative; display: inline-block;
+  cursor: crosshair; user-select: none;
+}
+#canvas-wrap.idle { cursor: default; }
+#pdf-canvas { display: block; max-width: 100%; }
+#arrow-svg {
+  position: absolute; top: 0; left: 0;
+  pointer-events: none;
+}
+#arrow-svg .arrow-hit { pointer-events: all; cursor: pointer; }
+
+#draw-hint {
+  font-size: 10px; color: var(--purple);
+  padding: 6px 12px; background: #8b5cf60a;
+  border: 1px solid #8b5cf622; border-radius: 8px;
+  display: none;
+}
+#draw-hint.show { display: block; }
+
+/* ── Right panel ──────────────────────────────────────────── */
+#right-panel { display: flex; flex-direction: column; gap: 12px; }
+
+/* Arrow list */
+#arrow-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.arrow-item {
+  border: 1px solid #33415544; border-radius: 8px; padding: 10px;
+  background: var(--bg2); cursor: pointer; transition: all 0.18s;
+}
+.arrow-item.selected { background: #8b5cf610; }
+.arrow-item-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.arrow-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.arrow-label { font-size: 10px; font-weight: 700; color: var(--text); }
+.arrow-delete {
+  background: none; border: none; color: var(--red);
+  cursor: pointer; font-size: 14px; font-family: var(--mono); line-height: 1;
+}
+.arrow-fields {
+  display: none; flex-direction: column; gap: 7px; margin-top: 10px;
+}
+.arrow-item.selected .arrow-fields { display: flex; }
+
+/* Dim list */
+#dim-list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
+.dim-row {
+  background: var(--bg2); border-radius: 7px; padding: 8px 10px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.dim-row-name { font-size: 11px; font-weight: 700; color: var(--text); }
+.dim-row-tol { font-size: 9px; color: var(--faint); margin-top: 1px; }
+.dim-row-val { font-size: 12px; font-weight: 700; color: #60a5fa; text-align: right; }
+.dim-row-unit { font-size: 9px; color: var(--faint); }
+
+/* ── Measure stage ────────────────────────────────────────── */
+#measure-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 18px; align-items: start;
+}
+#cpk-cards { display: flex; flex-direction: column; gap: 8px; }
+.cpk-card {
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; background: var(--bg1); cursor: pointer; transition: border-color 0.2s;
+}
+.cpk-card:hover { border-color: #3b82f633; }
+.cpk-card.expanded { border-color: #3b82f688; }
+.cpk-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.cpk-name { font-size: 11px; font-weight: 700; color: var(--text); }
+.cpk-sub { font-size: 9px; color: var(--faint); margin-top: 2px; }
+.cpk-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.cpk-bar-track { flex: 1; background: #1a1a2e; border-radius: 99px; height: 6px; overflow: hidden; }
+.cpk-bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s ease; }
+.cpk-bar-val { font-size: 11px; font-weight: 700; min-width: 36px; text-align: right; }
+.cpk-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 7px; }
+.cpk-stat { background: var(--bg2); border-radius: 6px; padding: 4px 6px; }
+.cpk-stat-k { font-size: 7px; color: var(--faint); letter-spacing: 1px; }
+.cpk-stat-v { font-size: 10px; color: var(--muted); font-weight: 700; }
+.cpk-detail { overflow: hidden; max-height: 0; transition: max-height 0.3s ease; }
+.cpk-card.expanded .cpk-detail { max-height: 300px; }
+.cpk-detail-inner { padding-top: 10px; }
+.cpk-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; }
+.cpk-detail-item { background: #1a1a2e; border-radius: 6px; padding: 5px 8px; }
+.cpk-detail-k { font-size: 8px; color: var(--faint); letter-spacing: 1px; }
+.cpk-detail-v { font-size: 13px; font-weight: 700; }
+.cpk-placeholder { font-size: 9px; color: #1e293b; margin-top: 2px; }
+
+/* Measurement table */
+#meas-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg1); }
+#meas-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+#meas-table th { padding: 8px 8px; font-size: 8px; color: var(--muted); font-weight: 700; text-align: center; white-space: nowrap; background: var(--bg1); border-bottom: 1px solid var(--border); }
+#meas-table th.no-col { text-align: left; padding-left: 12px; color: var(--faint); }
+#meas-table td { padding: 3px 4px; text-align: center; border-bottom: 1px solid #1e293b18; }
+#meas-table td.no-cell { padding: 4px 12px; color: var(--faint); font-weight: 700; font-size: 10px; text-align: left; }
+#meas-table tr.stat-row { background: var(--bg1); border-top: 1px solid var(--border); }
+#meas-table td.stat-cell { padding: 5px; font-size: 10px; font-weight: 700; }
+#meas-table td.stat-label { padding: 5px 12px; font-size: 8px; letter-spacing: 1.5px; color: var(--faint); font-weight: 900; text-align: left; }
+.meas-input {
+  width: 68px; text-align: center; background: var(--bg2);
+  border: 1px solid var(--faint); border-radius: 4px;
+  padding: 4px 5px; color: var(--text); font-size: 11px;
+  font-family: var(--mono); outline: none;
+}
+.meas-input.oos { background: #ef444412; border-color: var(--red); color: var(--red); }
+
+/* ── Simulate stage ───────────────────────────────────────── */
+#sim-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.sim-stat-card {
+  border-radius: 12px; padding: 18px; background: var(--bg1); text-align: center;
+}
+.sim-stat-label { font-size: 8px; color: var(--faint); letter-spacing: 2px; margin-bottom: 8px; }
+.sim-stat-val { font-size: 28px; font-weight: 900; }
+#sim-results { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+.sim-card {
+  border-radius: 12px; padding: 20px; background: var(--bg1);
+}
+.sim-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.sim-card-title { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+.sim-delta-label { font-size: 8px; color: var(--faint); letter-spacing: 1px; }
+.sim-delta-val { font-size: 22px; font-weight: 900; letter-spacing: -1px; }
+.sim-vals { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.sim-val-box { background: var(--bg2); border-radius: 8px; padding: 10px 12px; }
+.sim-val-label { font-size: 8px; color: var(--faint); letter-spacing: 1px; margin-bottom: 4px; }
+.sim-val-num { font-size: 14px; font-weight: 700; }
+.sim-cpks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sim-cpk-box { background: var(--bg2); border-radius: 8px; padding: 12px 14px; }
+.sim-cpk-label { font-size: 8px; color: var(--faint); letter-spacing: 1px; margin-bottom: 8px; }
+.sim-cpk-change { font-size: 9px; font-weight: 700; margin-top: 6px; }
+
+/* ── Badge ────────────────────────────────────────────────── */
+.badge {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  border-radius: 20px; letter-spacing: 1px; display: inline-block;
+}
+
+/* ── Field labels ─────────────────────────────────────────── */
+.field-label { font-size: 8px; color: var(--faint); letter-spacing: 1px; margin-bottom: 4px; }
+.field-hint { font-size: 8px; color: var(--faint); margin-top: 4px; }
+
+/* ── Text input ───────────────────────────────────────────── */
+.inp {
+  background: var(--bg2); border: 1px solid var(--faint); border-radius: 6px;
+  padding: 8px 12px; color: var(--text); font-size: 12px;
+  font-family: var(--mono); outline: none; width: 100%;
+}
+.inp:focus { border-color: #3b82f688; }
+
+/* ── Section labels ───────────────────────────────────────── */
+.sec-label { font-size: 9px; letter-spacing: 2px; margin-bottom: 8px; }
+
+/* ── Flex / Grid utils ────────────────────────────────────── */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-10 { margin-top: 10px; }
+.mt-16 { margin-top: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.wrap { flex-wrap: wrap; }
+
+/* ── Modal overlay ────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+.modal-bg {
+  position: absolute; inset: 0;
+  background: #00000099; backdrop-filter: blur(8px);
+}
+.modal-box {
+  position: relative; border-radius: 16px;
+  padding: 28px; width: 100%; max-width: 400px;
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-title { font-size: 14px; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; }
+.modal-sub { font-size: 10px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-cancel {
+  flex: 1; padding: 10px; border-radius: 8px;
+  background: var(--bg2); border: 1px solid var(--faint);
+  color: var(--muted); cursor: pointer; font-size: 11px; font-family: var(--mono);
+}
+.modal-confirm {
+  flex: 2; padding: 10px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--purple), var(--cyan));
+  color: #fff; border: none; cursor: pointer;
+  font-size: 11px; font-weight: 700; font-family: var(--mono);
+}
+
+/* ── Workflow grid ────────────────────────────────────────── */
+.workflow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.wf-icon { font-size: 20px; margin-bottom: 6px; }
+.wf-title { font-size: 11px; color: #60a5fa; font-weight: 700; margin-bottom: 4px; }
+.wf-desc { font-size: 9px; color: var(--faint); line-height: 1.6; }
+
+/* ── Rendering overlay ────────────────────────────────────── */
+#render-overlay {
+  position: absolute; inset: 0; background: #0d0d1aaa;
+  display: none; align-items: center; justify-content: center;
+  z-index: 5; border-radius: 12px; pointer-events: none;
+}
+#render-overlay.show { display: flex; }
+
+/* ── Sim request / explanation cards ─────────────────────── */
+.info-card {
+  border-radius: 12px; padding: 14px; background: var(--bg1);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<div id="header">
+  <div class="header-brand">
+    <div class="header-icon">⚙</div>
+    <div>
+      <div class="header-title">MOLD CPK ANALYZER</div>
+      <div class="header-sub">PRECISION QUALITY INTELLIGENCE</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btn-excel" class="btn btn-green" style="display:none" onclick="exportExcel()">↓ EXCEL</button>
+    <button class="btn btn-ghost" onclick="showModal('api-modal')">⚙ KEY</button>
+  </div>
+</div>
+
+<!-- ═══════════════ STAGE NAV ═══════════════ -->
+<div id="stage-nav">
+  <button class="stage-btn active" id="nav-upload" onclick="goStage('upload')">📐 01 도면 분석</button>
+  <button class="stage-btn" id="nav-measure" onclick="goStage('measure')">📏 02 측정 & CPK</button>
+  <button class="stage-btn" id="nav-simulate" onclick="goStage('simulate')">🔬 03 수정 시뮬레이션</button>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div id="main">
+  <!-- Error banner -->
+  <div id="error-banner">
+    <span id="error-text"></span>
+    <button onclick="hideError()">×</button>
+  </div>
+
+  <!-- ═══ STAGE: UPLOAD ═══ -->
+  <div class="stage active" id="stage-upload">
+    <!-- Drop zone (shown when no PDF) -->
+    <div id="dropzone-wrap" style="max-width:580px;margin:40px auto">
+      <div class="text-center mb-16">
+        <div style="font-size:26px;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px;margin-bottom:8px">도면 업로드</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.7">PDF 도면을 업로드하면 AI가 치수를 인식하고<br>화살표로 수정 포인트를 직접 표시할 수 있습니다</div>
+      </div>
+      <div id="dropzone" onclick="document.getElementById('file-input').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <input id="file-input" type="file" accept=".pdf" style="display:none" onchange="handleFileInput(event)">
+        <div id="dropzone-icon">📂</div>
+        <div id="dropzone-title">PDF 도면 드래그 또는 클릭</div>
+        <div id="dropzone-sub">2D 기술 도면 · ISO / JIS / ASME</div>
+      </div>
+      <div class="card card-p mt-16">
+        <div class="sec-label" style="color:var(--faint)">WORKFLOW</div>
+        <div class="workflow-grid">
+          <div><div class="wf-icon">📂</div><div class="wf-title">도면 업로드</div><div class="wf-desc">PDF 드래그&드롭</div></div>
+          <div><div class="wf-icon">🤖</div><div class="wf-title">AI 치수 인식</div><div class="wf-desc">자동 추출</div></div>
+          <div><div class="wf-icon">✏️</div><div class="wf-title">화살표 마킹</div><div class="wf-desc">수정 포인트 직접 표시</div></div>
+          <div><div class="wf-icon">📊</div><div class="wf-title">시뮬레이션</div><div class="wf-desc">CPK 영향 예측</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF viewer (shown after PDF loaded) -->
+    <div id="viewer-wrap" style="display:none">
+      <div id="viewer-layout">
+        <!-- Left: canvas -->
+        <div id="canvas-area">
+          <div id="toolbar">
+            <!-- Page control -->
+            <div class="toolbar-group">
+              <button id="btn-prev" onclick="changePage(-1)" disabled>‹</button>
+              <span id="page-info">1 / 1</span>
+              <button id="btn-next" onclick="changePage(1)" disabled>›</button>
+            </div>
+            <!-- Zoom -->
+            <div class="toolbar-group">
+              <button onclick="changeScale(-0.25)">−</button>
+              <span id="scale-info">140%</span>
+              <button onclick="changeScale(0.25)">+</button>
+            </div>
+            <button id="btn-draw" class="btn btn-draw" onclick="toggleDraw()">✏️ 화살표 그리기</button>
+            <button id="btn-ai" class="btn btn-primary" onclick="extractDimensions()">🤖 AI 치수 인식</button>
+            <button id="btn-to-measure" class="btn" style="display:none;background:#10b98115;border:1px solid #10b98155;color:var(--green)" onclick="goStage('measure')">측정 입력 →</button>
+            <button class="btn btn-outline" onclick="resetFile()">다른 파일</button>
+          </div>
+          <div id="canvas-scroll">
+            <div id="canvas-wrap" class="idle" onmousedown="startDraw(event)" onmousemove="moveDraw(event)" onmouseup="endDraw(event)">
+              <div id="render-overlay"><span style="color:var(--muted);font-size:12px">렌더링 중...</span></div>
+              <canvas id="pdf-canvas"></canvas>
+              <svg id="arrow-svg"></svg>
+            </div>
+          </div>
+          <div id="draw-hint">✏️ 도면 위를 드래그해서 수정할 부위에 화살표를 그리세요 · 여러 개 그릴 수 있습니다</div>
+        </div>
+
+        <!-- Right: arrows + dimensions -->
+        <div id="right-panel">
+          <!-- Arrow panel -->
+          <div class="card card-p">
+            <div class="flex justify-between items-center mb-8">
+              <div class="sec-label" style="color:var(--purple)">✏️ 마킹된 화살표</div>
+              <span id="arrow-count" style="font-size:9px;color:var(--faint)"></span>
+            </div>
+            <div id="arrow-empty" style="font-size:10px;color:var(--faint);line-height:1.7">
+              왼쪽 도면에서 드래그해서<br>수정할 부위에 화살표를 그리세요
+            </div>
+            <div id="arrow-list"></div>
+            <button id="btn-simulate" class="btn btn-purple btn-full mt-10" style="display:none" onclick="runSimulation()">🔬 영향 분석 실행</button>
+          </div>
+
+          <!-- Dimension list -->
+          <div class="card card-p" id="dim-panel" style="display:none">
+            <div class="sec-label" style="color:#60a5facc" id="dim-count-label">인식된 치수</div>
+            <div id="dim-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAGE: MEASURE ═══ -->
+  <div class="stage" id="stage-measure">
+    <div class="flex justify-between items-center mb-20">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9">측정값 입력 & CPK 분석</div>
+        <div id="measure-sub" style="font-size:10px;color:var(--muted);margin-top:3px"></div>
+      </div>
+      <div class="flex items-center gap-8">
+        <button class="btn btn-outline" onclick="goStage('upload')">← 도면</button>
+        <span style="font-size:10px;color:var(--muted)">시료 수</span>
+        <button onclick="changeSample(-1)" style="background:var(--bg2);border:1px solid var(--faint);color:var(--muted);border-radius:6px;width:28px;height:28px;cursor:pointer;font-family:var(--mono);font-size:15px">−</button>
+        <span id="sample-count-disp" style="color:#60a5fa;font-size:14px;font-weight:700;min-width:28px;text-align:center">10</span>
+        <button onclick="changeSample(1)" style="background:var(--bg2);border:1px solid var(--faint);color:var(--muted);border-radius:6px;width:28px;height:28px;cursor:pointer;font-family:var(--mono);font-size:15px">+</button>
+      </div>
+    </div>
+
+    <div id="measure-layout">
+      <!-- CPK cards -->
+      <div>
+        <div class="sec-label" style="color:var(--faint);margin-bottom:6px">CPK 요약</div>
+        <div id="cpk-cards"></div>
+      </div>
+      <!-- Table + hint -->
+      <div class="flex-col gap-16">
+        <div id="meas-table-wrap">
+          <table id="meas-table"><thead><tr id="meas-thead"></tr></thead><tbody id="meas-tbody"></tbody></table>
+        </div>
+        <div class="card card-p" style="border-color:#8b5cf633">
+          <div class="sec-label" style="color:var(--purple)">🔬 시뮬레이션으로 이동</div>
+          <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px">도면 탭에서 화살표를 그리고 수정량을 입력하면 영향받는 치수의 CPK 변화를 예측할 수 있습니다.</p>
+          <button class="btn btn-purple" onclick="goStage('upload')">← 도면에서 화살표 그리기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAGE: SIMULATE ═══ -->
+  <div class="stage" id="stage-simulate">
+    <div class="flex justify-between items-center mb-20">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9">수정 시뮬레이션 결과</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px">화살표 마킹 기반 · 금형 수정 시 치수 연쇄 영향 & CPK 변화</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-outline" onclick="goStage('upload')">← 도면</button>
+        <button class="btn btn-outline" onclick="goStage('measure')">측정 입력</button>
+      </div>
+    </div>
+
+    <!-- Arrow summary -->
+    <div id="sim-arrows" class="info-card mb-16" style="border:1px solid #8b5cf633;background:#8b5cf606;display:none">
+      <div class="sec-label" style="color:var(--purple);margin-bottom:10px">마킹된 수정 포인트</div>
+      <div id="sim-arrows-list" class="flex wrap gap-8"></div>
+    </div>
+
+    <!-- AI explanation -->
+    <div id="sim-explanation" class="info-card mb-16" style="border:1px solid #06b6d433;background:#06b6d406;display:none">
+      <div class="sec-label" style="color:var(--cyan);margin-bottom:6px">AI 분석</div>
+      <div id="sim-explanation-text" style="font-size:11px;color:var(--muted);line-height:1.7"></div>
+    </div>
+
+    <!-- Summary stats -->
+    <div id="sim-summary" class="mb-16"></div>
+
+    <!-- Result cards -->
+    <div id="sim-results"></div>
+
+    <!-- Re-run -->
+    <div class="card card-p mt-16">
+      <div class="sec-label" style="color:var(--faint)">다른 시나리오 분석</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px">도면 탭에서 화살표를 수정하거나 새로 추가한 후 분석을 다시 실행하세요.</p>
+      <button class="btn btn-purple" onclick="goStage('upload')">← 도면으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Arrow confirm modal -->
+<div class="modal-overlay" id="arrow-modal">
+  <div class="modal-bg" onclick="cancelArrow()"></div>
+  <div class="modal-box card" style="border-color:#8b5cf666">
+    <div class="modal-title">화살표 정보 입력</div>
+    <div class="modal-sub">수정량을 입력하세요. 이 값이 AI 시뮬레이션 분석에 사용됩니다.</div>
+    <div class="flex-col gap-12">
+      <div>
+        <div class="field-label">수정량 *</div>
+        <input id="arrow-delta-inp" class="inp" placeholder="+0.2mm  /  -0.15mm  /  +0.3mm" onkeydown="if(event.key==='Enter')confirmArrow()">
+        <div class="field-hint">양수(+) = 살 추가 / 음수(-) = 살 제거</div>
+      </div>
+      <div>
+        <div class="field-label">메모 (선택)</div>
+        <input id="arrow-note-inp" class="inp" placeholder="예: 좌측 살 추가, 보스 높이 증가..." onkeydown="if(event.key==='Enter')confirmArrow()">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="cancelArrow()">취소</button>
+      <button class="modal-confirm" onclick="confirmArrow()">화살표 추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- API Key modal -->
+<div class="modal-overlay" id="api-modal">
+  <div class="modal-bg" onclick="hideModal('api-modal')"></div>
+  <div class="modal-box card">
+    <div class="modal-title">Gemini API Key</div>
+    <div class="modal-sub">aistudio.google.com에서 발급받은 API Key를 입력하세요.<br>브라우저 로컬에만 저장됩니다.</div>
+    <input id="api-key-inp" class="inp" type="password" placeholder="AIza...">
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="hideModal('api-modal')">취소</button>
+      <button class="modal-confirm" style="background:linear-gradient(135deg,var(--accent),var(--cyan))" onclick="saveApiKey()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SCRIPT ═══════════════ -->
+<script>
+// ── Setup pdf.js ─────────────────────────────────────────────────────────────
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const state = {
+  apiKey: localStorage.getItem('cpk_gemini_key') || '',
+  stage: 'upload',
+
+  // PDF
+  pdfDoc: null, pdfPage: 1, pdfPageCount: 1, pdfScale: 1.4,
+
+  // Drawing
+  drawMode: false,
+  arrows: [],           // { id, x1,y1,x2,y2, delta, note, color }
+  draft: null,          // { x1,y1,x2,y2 } while dragging
+  pendingPos: null,     // position to confirm after mouseup
+  activeArrowId: null,
+  colorIdx: 0,
+
+  // Dimensions & measurements
+  dimensions: [],        // { id, label, nominal, tolerance, usl, lsl, unit }
+  sampleCount: 10,
+  measurements: [],      // array of { [dimId]: string }
+  cpkResults: {},        // { [dimId]: CpkResult }
+  expandedDim: null,
+
+  // Simulation
+  simResults: [],
+  simExplanation: '',
+};
+
+const ARROW_COLORS = ['#f59e0b','#ef4444','#10b981','#3b82f6','#a78bfa','#ec4899','#06b6d4','#84cc16'];
+const uid = () => Math.random().toString(36).slice(2,9);
+
+// ── API Key ───────────────────────────────────────────────────────────────────
+document.getElementById('api-key-inp').value = state.apiKey;
+function saveApiKey() {
+  state.apiKey = document.getElementById('api-key-inp').value.trim();
+  localStorage.setItem('cpk_gemini_key', state.apiKey);
+  hideModal('api-modal');
+}
+function getApiKey() { return state.apiKey || window.GEMINI_API_KEY || ''; }
+
+// ── Modal helpers ─────────────────────────────────────────────────────────────
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ── Error ─────────────────────────────────────────────────────────────────────
+function showError(msg) {
+  document.getElementById('error-text').textContent = msg;
+  document.getElementById('error-banner').classList.add('show');
+}
+function hideError() { document.getElementById('error-banner').classList.remove('show'); }
+
+// ── Stage navigation ──────────────────────────────────────────────────────────
+function goStage(name) {
+  if (name === 'measure' && !state.dimensions.length) return;
+  if (name === 'simulate' && !state.simResults.length) return;
+  state.stage = name;
+  document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+  document.getElementById('stage-' + name).classList.add('active');
+  document.querySelectorAll('.stage-btn').forEach(btn => btn.classList.remove('active','done','clickable'));
+  const stages = ['upload','measure','simulate'];
+  stages.forEach((s, i) => {
+    const btn = document.getElementById('nav-' + s);
+    if (s === name) { btn.classList.add('active'); }
+    else if (stages.indexOf(name) > i) { btn.classList.add('done','clickable'); }
+    else if (s === 'measure' && state.dimensions.length) { btn.classList.add('clickable'); }
+    else if (s === 'simulate' && state.simResults.length) { btn.classList.add('clickable'); }
+  });
+  if (name === 'measure') renderMeasureStage();
+  if (name === 'simulate') renderSimStage();
+}
+
+// ── File handling ─────────────────────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f?.type === 'application/pdf') loadPDF(f);
+}
+function handleFileInput(e) {
+  const f = e.target.files[0];
+  if (f?.type === 'application/pdf') loadPDF(f);
+  else showError('PDF 파일만 업로드 가능합니다.');
+}
+async function loadPDF(file) {
+  state.arrows = []; state.dimensions = [];
+  updateArrowPanel(); updateDimPanel();
+  const ab = await file.arrayBuffer();
+  state.pdfDoc = await pdfjsLib.getDocument({ data: ab }).promise;
+  state.pdfPage = 1;
+  state.pdfPageCount = state.pdfDoc.numPages;
+  document.getElementById('dropzone-wrap').style.display = 'none';
+  document.getElementById('viewer-wrap').style.display = 'block';
+  await renderPDF();
+  updateToolbar();
+}
+function resetFile() {
+  state.pdfDoc = null; state.arrows = []; state.dimensions = [];
+  document.getElementById('dropzone-wrap').style.display = 'block';
+  document.getElementById('viewer-wrap').style.display = 'none';
+  document.getElementById('file-input').value = '';
+  updateArrowPanel(); updateDimPanel();
+}
+
+// ── PDF render ────────────────────────────────────────────────────────────────
+async function renderPDF() {
+  if (!state.pdfDoc) return;
+  const overlay = document.getElementById('render-overlay');
+  overlay.classList.add('show');
+  const page = await state.pdfDoc.getPage(state.pdfPage);
+  const vp = page.getViewport({ scale: state.pdfScale });
+  const canvas = document.getElementById('pdf-canvas');
+  canvas.width = vp.width; canvas.height = vp.height;
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  overlay.classList.remove('show');
+  syncSVGSize();
+  renderArrows();
+}
+function syncSVGSize() {
+  const canvas = document.getElementById('pdf-canvas');
+  const svg = document.getElementById('arrow-svg');
+  const r = canvas.getBoundingClientRect();
+  svg.style.width = r.width + 'px';
+  svg.style.height = r.height + 'px';
+}
+function changePage(d) {
+  const np = state.pdfPage + d;
+  if (np < 1 || np > state.pdfPageCount) return;
+  state.pdfPage = np; renderPDF(); updateToolbar();
+}
+function changeScale(d) {
+  state.pdfScale = Math.min(4, Math.max(0.5, +(state.pdfScale + d).toFixed(2)));
+  renderPDF(); updateToolbar();
+}
+function updateToolbar() {
+  document.getElementById('page-info').textContent = `${state.pdfPage} / ${state.pdfPageCount}`;
+  document.getElementById('btn-prev').disabled = state.pdfPage <= 1;
+  document.getElementById('btn-next').disabled = state.pdfPage >= state.pdfPageCount;
+  document.getElementById('scale-info').textContent = Math.round(state.pdfScale * 100) + '%';
+}
+
+// ── Drawing ───────────────────────────────────────────────────────────────────
+function toggleDraw() {
+  state.drawMode = !state.drawMode;
+  const btn = document.getElementById('btn-draw');
+  const wrap = document.getElementById('canvas-wrap');
+  const hint = document.getElementById('draw-hint');
+  if (state.drawMode) {
+    btn.classList.add('active'); btn.textContent = '✏️ 그리기 ON';
+    wrap.classList.remove('idle'); hint.classList.add('show');
+  } else {
+    btn.classList.remove('active'); btn.textContent = '✏️ 화살표 그리기';
+    wrap.classList.add('idle'); hint.classList.remove('show');
+  }
+}
+function getCanvasPos(e) {
+  const r = document.getElementById('pdf-canvas').getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function startDraw(e) {
+  if (!state.drawMode) return;
+  e.preventDefault();
+  const p = getCanvasPos(e);
+  state.draft = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+}
+function moveDraw(e) {
+  if (!state.draft || !state.drawMode) return;
+  const p = getCanvasPos(e);
+  state.draft.x2 = p.x; state.draft.y2 = p.y;
+  renderArrows();
+}
+function endDraw(e) {
+  if (!state.draft || !state.drawMode) return;
+  const p = getCanvasPos(e);
+  const dx = p.x - state.draft.x1, dy = p.y - state.draft.y1;
+  if (Math.sqrt(dx*dx + dy*dy) > 12) {
+    state.pendingPos = { ...state.draft, x2: p.x, y2: p.y };
+    document.getElementById('arrow-delta-inp').value = '';
+    document.getElementById('arrow-note-inp').value = '';
+    showModal('arrow-modal');
+    setTimeout(() => document.getElementById('arrow-delta-inp').focus(), 100);
+  }
+  state.draft = null;
+  renderArrows();
+}
+function cancelArrow() { state.pendingPos = null; hideModal('arrow-modal'); }
+function confirmArrow() {
+  if (!state.pendingPos) return;
+  const delta = document.getElementById('arrow-delta-inp').value.trim();
+  const note = document.getElementById('arrow-note-inp').value.trim();
+  const color = ARROW_COLORS[state.colorIdx % ARROW_COLORS.length];
+  state.colorIdx++;
+  state.arrows.push({ id: uid(), ...state.pendingPos, delta, note, color });
+  state.pendingPos = null;
+  hideModal('arrow-modal');
+  updateArrowPanel();
+  renderArrows();
+}
+function deleteArrow(id) {
+  state.arrows = state.arrows.filter(a => a.id !== id);
+  if (state.activeArrowId === id) state.activeArrowId = null;
+  updateArrowPanel(); renderArrows();
+}
+function selectArrow(id) {
+  state.activeArrowId = state.activeArrowId === id ? null : id;
+  updateArrowPanel(); renderArrows();
+}
+function updateArrowField(id, field, val) {
+  const a = state.arrows.find(a => a.id === id);
+  if (a) { a[field] = val; renderArrows(); }
+}
+
+// ── SVG Arrow rendering ───────────────────────────────────────────────────────
+function arrowPath(x1, y1, x2, y2, color, label, selected, id) {
+  const dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy);
+  if (len < 6) return '';
+  const ux = dx/len, uy = dy/len, HL = 16, ang = 28*Math.PI/180;
+  const ax1 = x2 - HL*(ux*Math.cos(ang) - uy*Math.sin(ang));
+  const ay1 = y2 - HL*(uy*Math.cos(ang) + ux*Math.sin(ang));
+  const ax2 = x2 - HL*(ux*Math.cos(ang) + uy*Math.sin(ang));
+  const ay2 = y2 - HL*(uy*Math.cos(ang) - ux*Math.sin(ang));
+  const lx = (x1+x2)/2 - uy*20, ly = (y1+y2)/2 + ux*20;
+  const sw = selected ? 2.5 : 2;
+  let s = '';
+  if (selected) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="12" stroke-opacity="0.18" stroke-linecap="round"/>`;
+  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  s += `<polygon points="${x2},${y2} ${ax1},${ay1} ${ax2},${ay2}" fill="${color}"/>`;
+  if (label) {
+    s += `<rect x="${lx-26}" y="${ly-11}" width="52" height="18" rx="4" fill="#06060f" fill-opacity="0.92" stroke="${color}" stroke-width="1.2"/>`;
+    s += `<text x="${lx}" y="${ly+2}" font-size="9" fill="${color}" text-anchor="middle" font-weight="700" font-family="'Space Mono',monospace">${escapeHtml(label)}</text>`;
+  }
+  // Hit area
+  if (id) s = `<g class="arrow-hit" onclick="selectArrow('${id}')">${s}</g>`;
+  return s;
+}
+function renderArrows() {
+  const svg = document.getElementById('arrow-svg');
+  let html = '';
+  state.arrows.forEach(a => {
+    html += arrowPath(a.x1, a.y1, a.x2, a.y2, a.color, a.delta || a.note || '', state.activeArrowId === a.id, a.id);
+  });
+  if (state.draft) {
+    html += arrowPath(state.draft.x1, state.draft.y1, state.draft.x2, state.draft.y2, '#ffffffaa', '', false, null);
+  }
+  svg.innerHTML = html;
+}
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Arrow panel ───────────────────────────────────────────────────────────────
+function updateArrowPanel() {
+  const empty = document.getElementById('arrow-empty');
+  const list = document.getElementById('arrow-list');
+  const simBtn = document.getElementById('btn-simulate');
+  const count = document.getElementById('arrow-count');
+  count.textContent = state.arrows.length ? `${state.arrows.length}개` : '';
+  if (!state.arrows.length) {
+    empty.style.display = 'block'; list.innerHTML = ''; simBtn.style.display = 'none'; return;
+  }
+  empty.style.display = 'none';
+  simBtn.style.display = 'block';
+  list.innerHTML = state.arrows.map((a, i) => {
+    const sel = state.activeArrowId === a.id;
+    return `
+    <div class="arrow-item${sel ? ' selected' : ''}" id="arrow-item-${a.id}"
+         style="border-color:${sel ? a.color : '#33415544'};background:${sel ? a.color+'0e' : 'var(--bg2)'}"
+         onclick="selectArrow('${a.id}')">
+      <div class="arrow-item-header">
+        <div class="flex items-center gap-6">
+          <div class="arrow-dot" style="background:${a.color}"></div>
+          <span class="arrow-label">화살표 ${i+1}</span>
+          ${a.delta ? `<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${escapeHtml(a.delta)}</span>` : ''}
+        </div>
+        <button class="arrow-delete" onclick="event.stopPropagation();deleteArrow('${a.id}')">×</button>
+      </div>
+      <div class="arrow-fields" style="${sel ? 'display:flex' : ''}">
+        <div>
+          <div class="field-label">수정량 (예: +0.2mm)</div>
+          <input class="inp" value="${escapeHtml(a.delta)}" placeholder="+0.2mm"
+            onclick="event.stopPropagation()"
+            oninput="updateArrowField('${a.id}','delta',this.value)" style="font-size:12px">
+        </div>
+        <div>
+          <div class="field-label">메모</div>
+          <input class="inp" value="${escapeHtml(a.note)}" placeholder="예: 좌측 살 추가"
+            onclick="event.stopPropagation()"
+            oninput="updateArrowField('${a.id}','note',this.value)" style="font-size:12px">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Dimension panel ───────────────────────────────────────────────────────────
+function updateDimPanel() {
+  const panel = document.getElementById('dim-panel');
+  const list = document.getElementById('dim-list');
+  const label = document.getElementById('dim-count-label');
+  if (!state.dimensions.length) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  document.getElementById('btn-to-measure').style.display = 'inline-flex';
+  label.textContent = `인식된 치수 (${state.dimensions.length})`;
+  list.innerHTML = state.dimensions.map(d => `
+    <div class="dim-row">
+      <div>
+        <div class="dim-row-name">${escapeHtml(d.label)}</div>
+        <div class="dim-row-tol">${escapeHtml(d.tolerance)}</div>
+      </div>
+      <div>
+        <div class="dim-row-val">${d.nominal}</div>
+        <div class="dim-row-unit">${escapeHtml(d.unit)}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('btn-excel').style.display = 'inline-flex';
+}
+
+// ── CPK calculations ──────────────────────────────────────────────────────────
+function calcCpk(values, usl, lsl) {
+  const n = values.length;
+  if (!n) return null;
+  const mean = values.reduce((a,b) => a+b, 0) / n;
+  const stdDev = Math.sqrt(values.reduce((a,b) => a+(b-mean)**2, 0) / (n-1||1));
+  const cp = stdDev > 0 ? (usl-lsl)/(6*stdDev) : 999;
+  const cpu = stdDev > 0 ? (usl-mean)/(3*stdDev) : 999;
+  const cpl = stdDev > 0 ? (mean-lsl)/(3*stdDev) : 999;
+  return { mean, stdDev, cp, cpk: Math.min(cpu,cpl), cpu, cpl, outOfSpec: values.filter(v => v>usl||v<lsl).length, values };
+}
+function cpkColor(v) { return v>=1.67?'#10b981':v>=1.33?'#3b82f6':v>=1.0?'#f59e0b':'#ef4444'; }
+function cpkLabel(v) { return v>=1.67?'매우 양호':v>=1.33?'양호':v>=1.0?'주의':'불량'; }
+
+function recalcCpk() {
+  state.cpkResults = {};
+  state.dimensions.forEach(d => {
+    const vals = state.measurements.map(r => parseFloat(r[d.id])).filter(v => !isNaN(v));
+    if (vals.length >= 2) state.cpkResults[d.id] = calcCpk(vals, d.usl, d.lsl);
+  });
+}
+
+// ── Measurement stage ─────────────────────────────────────────────────────────
+function initMeasurements() {
+  state.measurements = Array.from({ length: state.sampleCount }, (_, i) => {
+    const existing = state.measurements[i] || {};
+    const row = {};
+    state.dimensions.forEach(d => { row[d.id] = existing[d.id] ?? ''; });
+    return row;
+  });
+}
+
+function renderMeasureStage() {
+  initMeasurements(); recalcCpk();
+  document.getElementById('measure-sub').textContent =
+    `${state.dimensions.length}개 치수 · 측정값 입력 시 CPK 자동 계산 · 카드 클릭 → 분포 그래프`;
+  document.getElementById('sample-count-disp').textContent = state.sampleCount;
+  renderCpkCards(); renderMeasTable();
+}
+
+function changeSample(d) {
+  const n = Math.min(50, Math.max(2, state.sampleCount + d));
+  if (n === state.sampleCount) return;
+  state.sampleCount = n;
+  document.getElementById('sample-count-disp').textContent = n;
+  initMeasurements(); recalcCpk(); renderCpkCards(); renderMeasTable();
+}
+
+function renderCpkCards() {
+  const container = document.getElementById('cpk-cards');
+  container.innerHTML = state.dimensions.map(dim => {
+    const r = state.cpkResults[dim.id];
+    const has = r && r.values.length >= 2;
+    const exp = state.expandedDim === dim.id;
+    const badge = has ? `<span class="badge" style="background:${cpkColor(r.cpk)}1a;color:${cpkColor(r.cpk)};border:1px solid ${cpkColor(r.cpk)}44">${cpkLabel(r.cpk)}</span>` : '';
+    const barWidth = has ? Math.min(100, (r.cpk/2)*100) : 0;
+    const statsHtml = has ? `
+      <div class="cpk-bar-wrap">
+        <div class="cpk-bar-track"><div class="cpk-bar-fill" style="width:${barWidth}%;background:${cpkColor(r.cpk)}"></div></div>
+        <span class="cpk-bar-val" style="color:${cpkColor(r.cpk)}">${r.cpk.toFixed(2)}</span>
+      </div>
+      <div class="cpk-stats">
+        ${[['μ', r.mean.toFixed(3)],['σ', r.stdDev.toFixed(4)],['NG', r.outOfSpec+'개']].map(([k,v])=>`
+          <div class="cpk-stat"><div class="cpk-stat-k">${k}</div><div class="cpk-stat-v">${v}</div></div>`).join('')}
+      </div>
+      <div class="cpk-detail">
+        <div class="cpk-detail-inner">
+          ${renderDistSVG(dim, r)}
+          <div class="cpk-detail-grid">
+            ${[['Cp',r.cp.toFixed(3)],['Cpk',r.cpk.toFixed(3)],['CPU',r.cpu.toFixed(3)],['CPL',r.cpl.toFixed(3)]].map(([k,v])=>`
+              <div class="cpk-detail-item">
+                <div class="cpk-detail-k">${k}</div>
+                <div class="cpk-detail-v" style="color:${cpkColor(parseFloat(v))}">${v}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>` : `<div class="cpk-placeholder">— 입력 대기중</div>`;
+    return `
+      <div class="cpk-card${exp?' expanded':''}" onclick="toggleCpkCard('${dim.id}')">
+        <div class="cpk-card-header">
+          <div><div class="cpk-name">${escapeHtml(dim.label)}</div><div class="cpk-sub">${dim.nominal}${escapeHtml(dim.unit)} · ${escapeHtml(dim.tolerance)}</div></div>
+          ${badge}
+        </div>
+        ${statsHtml}
+      </div>`;
+  }).join('');
+}
+
+function toggleCpkCard(id) {
+  state.expandedDim = state.expandedDim === id ? null : id;
+  renderCpkCards();
+}
+
+function renderDistSVG(dim, r) {
+  const W = 258, H = 72;
+  const range = Math.max(dim.usl - dim.lsl, 0.001);
+  const lo = dim.lsl - range*0.4, hi = dim.usl + range*0.4;
+  const toX = v => ((v-lo)/(hi-lo))*W;
+  const bins = 10, bW = (hi-lo)/bins;
+  const counts = Array(bins).fill(0);
+  r.values.forEach(v => { const b = Math.min(bins-1, Math.max(0, Math.floor((v-lo)/bW))); counts[b]++; });
+  const mC = Math.max(...counts, 1);
+  const xs = Array.from({length:61},(_,i)=>lo+(i/60)*(hi-lo));
+  const nY = x => Math.exp(-0.5*((x-r.mean)/(r.stdDev||0.0001))**2);
+  const ys = xs.map(nY), mY = Math.max(...ys, 0.001);
+  const pts = xs.map((x,i)=>`${toX(x)},${H-4-(ys[i]/mY)*(H-16)}`).join(' ');
+  return `<svg width="${W}" height="${H+10}" style="overflow:visible">
+    <rect x="0" y="0" width="${toX(dim.lsl)}" height="${H}" fill="#ef444410"/>
+    <rect x="${toX(dim.usl)}" y="0" width="${W-toX(dim.usl)}" height="${H}" fill="#ef444410"/>
+    ${counts.map((c,i)=>`<rect x="${toX(lo+i*bW)+0.5}" y="${H-4-(c/mC)*(H-16)}" width="${Math.max(1,toX(lo+(i+1)*bW)-toX(lo+i*bW)-1)}" height="${(c/mC)*(H-16)}" fill="#3b82f440" stroke="#3b82f460" stroke-width="0.5"/>`).join('')}
+    <polyline points="${pts}" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+    <line x1="${toX(dim.lsl)}" y1="0" x2="${toX(dim.lsl)}" y2="${H-4}" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
+    <line x1="${toX(dim.usl)}" y1="0" x2="${toX(dim.usl)}" y2="${H-4}" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
+    <line x1="${toX(r.mean)}" y1="4" x2="${toX(r.mean)}" y2="${H-4}" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="${toX(dim.lsl)}" y="${H+8}" font-size="7" fill="#ef4444" text-anchor="middle">LSL</text>
+    <text x="${toX(dim.usl)}" y="${H+8}" font-size="7" fill="#ef4444" text-anchor="middle">USL</text>
+    <text x="${toX(r.mean)}" y="${H+8}" font-size="7" fill="#fbbf24" text-anchor="middle">μ</text>
+  </svg>`;
+}
+
+function renderMeasTable() {
+  const thead = document.getElementById('meas-thead');
+  const tbody = document.getElementById('meas-tbody');
+  thead.innerHTML = `<th class="no-col">NO.</th>` +
+    state.dimensions.map(d => `<th><div style="font-weight:700">${escapeHtml(d.label)}</div><div style="color:var(--faint);font-weight:400;margin-top:1px">${d.nominal}${escapeHtml(d.unit)}</div></th>`).join('');
+
+  const rows = state.measurements.map((row, ri) => {
+    const cells = state.dimensions.map(d => {
+      const val = parseFloat(row[d.id]);
+      const oos = !isNaN(val) && (val > d.usl || val < d.lsl);
+      return `<td><input type="number" step="0.001" value="${row[d.id]}" class="meas-input${oos?' oos':''}"
+        onchange="updateMeasurement(${ri},'${d.id}',this.value)"
+        oninput="updateMeasurement(${ri},'${d.id}',this.value)"></td>`;
+    }).join('');
+    return `<tr><td class="no-cell">${ri+1}</td>${cells}</tr>`;
+  }).join('');
+
+  const statRows = [
+    { l: 'MEAN', f: r => r.mean.toFixed(4), c: '#fbbf24' },
+    { l: 'σ',    f: r => r.stdDev.toFixed(4), c: 'var(--muted)' },
+    { l: 'Cpk',  f: r => r.cpk.toFixed(3),  c: r => cpkColor(r.cpk) },
+  ].map(({ l, f, c }) => {
+    const cells = state.dimensions.map(d => {
+      const r = state.cpkResults[d.id];
+      const v = r && r.values.length >= 2 ? f(r) : '—';
+      const col = typeof c === 'function' ? (r && r.values.length >= 2 ? c(r) : 'var(--faint)') : c;
+      return `<td class="stat-cell" style="color:${col}">${v}</td>`;
+    }).join('');
+    return `<tr class="stat-row"><td class="stat-label">${l}</td>${cells}</tr>`;
+  }).join('');
+
+  tbody.innerHTML = rows + statRows;
+}
+
+function updateMeasurement(ri, dimId, val) {
+  state.measurements[ri][dimId] = val;
+  recalcCpk();
+  renderCpkCards();
+  // Update just this row's OOS styles
+  const tds = document.querySelectorAll(`#meas-tbody tr:nth-child(${ri+1}) .meas-input`);
+  state.dimensions.forEach((d, ci) => {
+    const v = parseFloat(val);
+    if (d.id === dimId && tds[ci]) {
+      const oos = !isNaN(v) && (v > d.usl || v < d.lsl);
+      tds[ci].classList.toggle('oos', oos);
+    }
+  });
+  // Update stat rows
+  const statRows = document.querySelectorAll('#meas-tbody .stat-row');
+  [
+    { f: r => r.mean.toFixed(4), c: '#fbbf24' },
+    { f: r => r.stdDev.toFixed(4), c: 'var(--muted)' },
+    { f: r => r.cpk.toFixed(3), c: r => cpkColor(r.cpk) },
+  ].forEach(({ f, c }, si) => {
+    if (!statRows[si]) return;
+    const cells = statRows[si].querySelectorAll('.stat-cell');
+    state.dimensions.forEach((d, ci) => {
+      const r = state.cpkResults[d.id];
+      const v = r && r.values.length >= 2 ? f(r) : '—';
+      const col = typeof c === 'function' ? (r && r.values.length >= 2 ? c(r) : 'var(--faint)') : c;
+      if (cells[ci]) { cells[ci].textContent = v; cells[ci].style.color = col; }
+    });
+  });
+}
+
+// ── AI: Extract dimensions ────────────────────────────────────────────────────
+async function extractDimensions() {
+  const key = getApiKey();
+  if (!key) { showModal('api-modal'); return; }
+  const btn = document.getElementById('btn-ai');
+  btn.disabled = true; btn.textContent = '⟳  분석중...';
+  hideError();
+  try {
+    const canvas = document.getElementById('pdf-canvas');
+    const b64 = canvas.toDataURL('image/png').split(',')[1];
+    const resp = await callGemini(key, {
+      model: 'gemini-2.5-pro-preview-05-06',
+      prompt: `You are a metrology engineer. Analyze this 2D technical drawing image.\nExtract ALL dimensions:\n- label: short Korean or English name\n- nominal: numeric target value\n- tolerance: string e.g. "±0.05" or "+0.1/-0.05"\n- usl: nominal + upper tolerance\n- lsl: nominal - lower tolerance\n- unit: mm/inch\nReturn only a JSON array.`,
+      imageB64: b64, imageMime: 'image/png',
+      schema: {
+        type: 'ARRAY', items: { type: 'OBJECT',
+          properties: { label:{type:'STRING'}, nominal:{type:'NUMBER'}, tolerance:{type:'STRING'}, usl:{type:'NUMBER'}, lsl:{type:'NUMBER'}, unit:{type:'STRING'} },
+          required: ['label','nominal','tolerance','usl','lsl','unit'] }
+      }
+    });
+    state.dimensions = JSON.parse(resp).map(d => ({
+      ...d, id: uid(), unit: d.unit||'mm',
+      usl: d.usl ?? d.nominal+0.1, lsl: d.lsl ?? d.nominal-0.1
+    }));
+    updateDimPanel();
+  } catch(e) { showError(e.message || '도면 분석 오류'); }
+  finally { btn.disabled = false; btn.textContent = '🤖 AI 치수 인식'; }
+}
+
+// ── AI: Simulate ──────────────────────────────────────────────────────────────
+async function runSimulation() {
+  if (!state.arrows.length) { showError('먼저 도면에 화살표를 그려주세요.'); return; }
+  const key = getApiKey();
+  if (!key) { showModal('api-modal'); return; }
+  const btn = document.getElementById('btn-simulate');
+  btn.disabled = true; btn.textContent = '⟳  AI 분석 중...';
+  hideError();
+  try {
+    const imgB64 = compositeToB64();
+    const arrowDesc = state.arrows.map((a,i) => `Arrow ${i+1}: delta=${a.delta||'not specified'}, note="${a.note||'none'}"`).join('\n');
+    const dimSummary = state.dimensions.map(d => {
+      const r = state.cpkResults[d.id];
+      return { id:d.id, label:d.label, nominal:d.nominal, usl:d.usl, lsl:d.lsl, unit:d.unit, tolerance:d.tolerance,
+        currentMean: r?.mean ?? d.nominal, currentStdDev: r?.stdDev ?? (d.usl-d.lsl)/6, currentCpk: r?.cpk ?? null };
+    });
+    const prompt = `You are an expert mold engineering consultant.\n\nThe attached image is a 2D technical drawing with colored arrows drawn by the user indicating mold modification points.\n\nArrow annotations:\n${arrowDesc}\n\nCurrent dimension data:\n${JSON.stringify(dimSummary,null,2)}\n\nAnalyze which dimensions are affected. Return JSON with Korean explanation (2-3 sentences) and results array.`;
+    const resp = await callGemini(key, {
+      model: 'gemini-2.5-pro-preview-05-06',
+      prompt, imageB64: imgB64, imageMime: 'image/png',
+      schema: {
+        type: 'OBJECT',
+        properties: {
+          explanation: { type: 'STRING' },
+          results: { type: 'ARRAY', items: { type: 'OBJECT',
+            properties: { dimId:{type:'STRING'}, label:{type:'STRING'}, originalNominal:{type:'NUMBER'}, predictedNominal:{type:'NUMBER'}, delta:{type:'NUMBER'}, predictedMean:{type:'NUMBER'}, predictedCpk:{type:'NUMBER'}, originalCpk:{type:'NUMBER'}, impact:{type:'STRING'} },
+            required: ['dimId','label','originalNominal','predictedNominal','delta','predictedMean','predictedCpk','originalCpk','impact'] } }
+        }, required: ['explanation','results']
+      }
+    });
+    const parsed = JSON.parse(resp);
+    state.simExplanation = parsed.explanation || '';
+    state.simResults = parsed.results || [];
+    goStage('simulate');
+  } catch(e) { showError(e.message || '시뮬레이션 오류'); }
+  finally { btn.disabled = false; btn.textContent = '🔬 영향 분석 실행'; }
+}
+
+// ── Gemini API call ───────────────────────────────────────────────────────────
+async function callGemini(apiKey, { model, prompt, imageB64, imageMime, schema }) {
+  const parts = [{ text: prompt }];
+  if (imageB64) parts.push({ inline_data: { mime_type: imageMime, data: imageB64 } });
+  const body = {
+    contents: [{ parts }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+  };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (!r.ok) {
+    const err = await r.json().catch(()=>({}));
+    throw new Error(err?.error?.message || `API 오류 ${r.status}`);
+  }
+  const data = await r.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+}
+
+// ── Composite canvas (PDF + arrows) → base64 ─────────────────────────────────
+function compositeToB64() {
+  const src = document.getElementById('pdf-canvas');
+  const svg = document.getElementById('arrow-svg');
+  const W = src.width, H = src.height;
+  const comp = document.createElement('canvas');
+  comp.width = W; comp.height = H;
+  const ctx = comp.getContext('2d');
+  ctx.drawImage(src, 0, 0);
+  const scaleX = W / (parseFloat(svg.style.width) || 1);
+  const scaleY = H / (parseFloat(svg.style.height) || 1);
+  state.arrows.forEach(a => {
+    const x1=a.x1*scaleX, y1=a.y1*scaleY, x2=a.x2*scaleX, y2=a.y2*scaleY;
+    const dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+    if (len<4) return;
+    const ux=dx/len, uy=dy/len, HL=22, ang=28*Math.PI/180;
+    ctx.strokeStyle=a.color; ctx.fillStyle=a.color; ctx.lineWidth=3.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-HL*(ux*Math.cos(ang)-uy*Math.sin(ang)), y2-HL*(uy*Math.cos(ang)+ux*Math.sin(ang)));
+    ctx.lineTo(x2-HL*(ux*Math.cos(ang)+uy*Math.sin(ang)), y2-HL*(uy*Math.cos(ang)-ux*Math.sin(ang)));
+    ctx.closePath(); ctx.fill();
+    const txt = a.delta || a.note;
+    if (txt) {
+      const lx=(x1+x2)/2-uy*28, ly=(y1+y2)/2+ux*28;
+      ctx.font='bold 16px monospace';
+      const tw=ctx.measureText(txt).width;
+      ctx.fillStyle='#06060f'; ctx.globalAlpha=0.9;
+      ctx.fillRect(lx-tw/2-7, ly-13, tw+14, 22);
+      ctx.globalAlpha=1; ctx.strokeStyle=a.color; ctx.lineWidth=1.5;
+      ctx.strokeRect(lx-tw/2-7, ly-13, tw+14, 22);
+      ctx.fillStyle=a.color; ctx.fillText(txt, lx-tw/2, ly+3);
+    }
+  });
+  return comp.toDataURL('image/png').split(',')[1];
+}
+
+// ── Simulate stage render ─────────────────────────────────────────────────────
+function renderSimStage() {
+  // Arrow tags
+  const arrowsEl = document.getElementById('sim-arrows');
+  const arrowsList = document.getElementById('sim-arrows-list');
+  if (state.arrows.length) {
+    arrowsEl.style.display = 'block';
+    arrowsList.innerHTML = state.arrows.map((a,i) => `
+      <div style="background:var(--bg2);border-radius:8px;padding:6px 12px;display:flex;align-items:center;gap:7px;border:1px solid ${a.color}44">
+        <div style="width:8px;height:8px;border-radius:50%;background:${a.color}"></div>
+        <span style="font-size:10px">화살표 ${i+1}</span>
+        ${a.delta?`<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${escapeHtml(a.delta)}</span>`:''}
+        ${a.note?`<span style="font-size:9px;color:var(--muted)">${escapeHtml(a.note)}</span>`:''}
+      </div>`).join('');
+  } else { arrowsEl.style.display = 'none'; }
+
+  // Explanation
+  const expEl = document.getElementById('sim-explanation');
+  if (state.simExplanation) {
+    expEl.style.display = 'block';
+    document.getElementById('sim-explanation-text').textContent = state.simExplanation;
+  } else { expEl.style.display = 'none'; }
+
+  // Summary
+  const improved = state.simResults.filter(s=>s.impact==='improved').length;
+  const degraded = state.simResults.filter(s=>s.impact==='degraded').length;
+  document.getElementById('sim-summary').innerHTML = [
+    [state.simResults.length+'개','영향 치수','#60a5fa'],
+    [improved+'개','개선 예상','#10b981'],
+    [degraded+'개','악화 우려','#ef4444']
+  ].map(([v,l,c])=>`
+    <div class="sim-stat-card" style="border:1px solid ${c}22">
+      <div class="sim-stat-label">${l}</div>
+      <div class="sim-stat-val" style="color:${c}">${v}</div>
+    </div>`).join('');
+
+  // Result cards
+  document.getElementById('sim-results').innerHTML = state.simResults.map(s => {
+    const dim = state.dimensions.find(d=>d.id===s.dimId);
+    const ic = s.impact==='improved'?'#10b981':s.impact==='degraded'?'#ef4444':'#64748b';
+    const impactLabel = s.impact==='improved'?'↑ 개선':s.impact==='degraded'?'↓ 악화':'→ 중립';
+    const deltaCol = s.delta>0?'#10b981':s.delta<0?'#ef4444':'#475569';
+    const cpkBefore = s.originalCpk, cpkAfter = s.predictedCpk;
+    const cpkDiff = (cpkAfter - cpkBefore).toFixed(3);
+    const cpkDiffStr = cpkAfter > cpkBefore ? `+${cpkDiff} 향상` : `${cpkDiff} 변화`;
+    return `
+    <div class="sim-card" style="border:1px solid ${ic}33">
+      <div class="sim-card-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="sim-card-title">${escapeHtml(s.label)}</span>
+          <span class="badge" style="background:${ic}1a;color:${ic};border:1px solid ${ic}44">${impactLabel}</span>
+        </div>
+        <div style="text-align:right">
+          <div class="sim-delta-label">DELTA</div>
+          <div class="sim-delta-val" style="color:${deltaCol}">${s.delta>0?'+':''}${s.delta.toFixed(3)}${dim?.unit||'mm'}</div>
+        </div>
+      </div>
+      <div class="sim-vals">
+        ${[['수정 전 기준값',s.originalNominal.toFixed(3),'#475569'],['수정 후 기준값',s.predictedNominal.toFixed(3),'#60a5fa'],['예측 평균',s.predictedMean.toFixed(4),'#fbbf24']].map(([l,v,c])=>`
+          <div class="sim-val-box"><div class="sim-val-label">${l}</div><div class="sim-val-num" style="color:${c}">${v}</div></div>`).join('')}
+      </div>
+      <div class="sim-cpks">
+        <div class="sim-cpk-box">
+          <div class="sim-cpk-label">수정 전 Cpk</div>
+          ${cpkBarHtml(cpkBefore)}
+          <div class="sim-cpk-change" style="color:var(--muted)">${cpkLabel(cpkBefore)}</div>
+        </div>
+        <div class="sim-cpk-box" style="border:1px solid ${ic}33">
+          <div class="sim-cpk-label">수정 후 예측 Cpk</div>
+          ${cpkBarHtml(cpkAfter)}
+          <div class="sim-cpk-change" style="color:${ic}">${cpkDiffStr}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cpkBarHtml(cpk) {
+  const pct = Math.min(100, (cpk/2)*100);
+  const color = cpkColor(cpk);
+  return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+    <div style="flex:1;background:#1a1a2e;border-radius:99px;height:6px;overflow:hidden">
+      <div style="width:${pct}%;background:${color};height:100%;border-radius:99px"></div>
+    </div>
+    <span style="color:${color};font-size:11px;font-weight:700;min-width:36px;text-align:right">${isFinite(cpk)?cpk.toFixed(2):'—'}</span>
+  </div>`;
+}
+
+// ── Excel export ──────────────────────────────────────────────────────────────
+function exportExcel() {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+    state.dimensions.map(d => ({ 치수명:d.label, 기준값:d.nominal, 공차:d.tolerance, USL:d.usl, LSL:d.lsl, 단위:d.unit }))
+  ), '도면 Spec');
+  if (state.measurements.length) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+      state.measurements.map((row,i)=>{ const o={시료번호:i+1}; state.dimensions.forEach(d=>{o[d.label]=row[d.id];}); return o; })
+    ), '측정 데이터');
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+    state.dimensions.map(d=>{ const r=state.cpkResults[d.id]; return {치수명:d.label,기준값:d.nominal,USL:d.usl,LSL:d.lsl,평균:r?r.mean.toFixed(4):'-',표준편차:r?r.stdDev.toFixed(4):'-',Cp:r?r.cp.toFixed(3):'-',Cpk:r?r.cpk.toFixed(3):'-',불량수:r?r.outOfSpec:'-',판정:r?cpkLabel(r.cpk):'-'}; })
+  ), 'CPK 분석');
+  if (state.simResults.length) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+      state.simResults.map(s=>({치수명:s.label,'수정전 기준값':s.originalNominal,'수정후 기준값':s.predictedNominal,'변화량':s.delta,'예측평균':s.predictedMean.toFixed(4),'수정전Cpk':s.originalCpk.toFixed(3),'수정후Cpk':s.predictedCpk.toFixed(3),영향:s.impact==='improved'?'개선':s.impact==='degraded'?'악화':'중립'}))
+    ), '수정 시뮬레이션');
+  }
+  const buf = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = 'CPK_분석.xlsx'; a.click();
+}
+
+// ── Window resize: re-sync SVG ────────────────────────────────────────────────
+window.addEventListener('resize', () => { if (state.pdfDoc) syncSVGSize(); });
+</script>
+</body>
+</html>
