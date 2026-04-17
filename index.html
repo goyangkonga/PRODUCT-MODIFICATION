@@ -6,203 +6,124 @@
 <title>Mold CPK Analyzer</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    min-height:100vh;
-    background:linear-gradient(135deg,#06060f 0%,#0b0b1a 60%,#060f0b 100%);
-    font-family:'Space Mono','Courier New',monospace;
-    color:#e2e8f0;
-  }
-  .bg-grid{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
-    background-image:linear-gradient(#1a1a2e14 1px,transparent 1px),
-                     linear-gradient(90deg,#1a1a2e14 1px,transparent 1px);
-    background-size:40px 40px;
-  }
-  /* scrollbar */
+  body{min-height:100vh;background:linear-gradient(135deg,#06060f 0%,#0b0b1a 60%,#060f0b 100%);font-family:'Space Mono','Courier New',monospace;color:#e2e8f0}
+  .bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#1a1a2e14 1px,transparent 1px),linear-gradient(90deg,#1a1a2e14 1px,transparent 1px);background-size:40px 40px}
   ::-webkit-scrollbar{width:6px;height:6px}
   ::-webkit-scrollbar-track{background:#0d0d1a}
   ::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
 
-  /* ── Header ── */
-  header{
-    border-bottom:1px solid #1e293b88;
-    background:#06060fcc;
-    backdrop-filter:blur(16px);
-    position:sticky;top:0;z-index:20;
-  }
-  .header-inner{
-    max-width:1400px;margin:0 auto;padding:0 24px;
-    display:flex;align-items:center;justify-content:space-between;height:54px;
-  }
+  header{border-bottom:1px solid #1e293b88;background:#06060fcc;backdrop-filter:blur(16px);position:sticky;top:0;z-index:20}
+  .header-inner{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:54px}
   .logo{display:flex;align-items:center;gap:12px}
-  .logo-icon{
-    background:linear-gradient(135deg,#3b82f6,#06b6d4);
-    border-radius:8px;padding:6px 10px;font-size:17px;line-height:1;
-  }
+  .logo-icon{background:linear-gradient(135deg,#3b82f6,#06b6d4);border-radius:8px;padding:6px 10px;font-size:17px;line-height:1}
   .logo-title{font-size:13px;font-weight:700;letter-spacing:2.5px;color:#f1f5f9}
   .logo-sub{font-size:8px;color:#334155;letter-spacing:3px}
 
-  /* ── Stage nav ── */
   .stage-nav{border-bottom:1px solid #1e293b55;position:relative;z-index:10}
   .stage-nav-inner{max-width:1400px;margin:0 auto;padding:0 24px;display:flex}
-  .stage-btn{
-    border:none;background:none;cursor:pointer;
-    padding:13px 20px;font-size:10px;letter-spacing:1.5px;font-weight:700;
-    font-family:'Space Mono','Courier New',monospace;
-    display:flex;align-items:center;gap:6px;
-    transition:all .2s;color:#334155;border-bottom:2px solid transparent;
-  }
+  .stage-btn{border:none;background:none;cursor:pointer;padding:13px 20px;font-size:10px;letter-spacing:1.5px;font-weight:700;font-family:'Space Mono','Courier New',monospace;display:flex;align-items:center;gap:6px;transition:all .2s;color:#334155;border-bottom:2px solid transparent}
   .stage-btn.active{color:#60a5fa;border-bottom-color:#3b82f6}
   .stage-btn.done{color:#64748b}
   .stage-btn:disabled{cursor:default}
-  .done-mark{color:#10b981;font-size:8px}
 
-  /* ── Main ── */
   main{position:relative;z-index:10;max-width:1400px;margin:0 auto;padding:24px}
 
-  /* ── Cards ── */
   .card{border:1px solid #1e293b;border-radius:12px;background:#0d0d1a}
   .card-pad{padding:16px}
 
-  /* ── Buttons ── */
-  .btn{
-    border:none;cursor:pointer;font-family:'Space Mono','Courier New',monospace;
-    border-radius:8px;font-weight:700;letter-spacing:1px;transition:all .3s;
-  }
-  .btn-primary{
-    background:linear-gradient(135deg,#3b82f6,#06b6d4);color:#fff;
-    padding:10px 20px;font-size:10px;
-  }
+  .btn{border:none;cursor:pointer;font-family:'Space Mono','Courier New',monospace;border-radius:8px;font-weight:700;letter-spacing:1px;transition:all .3s}
+  .btn-primary{background:linear-gradient(135deg,#3b82f6,#06b6d4);color:#fff;padding:10px 20px;font-size:10px}
   .btn-primary:disabled{background:#1e293b;color:#334155;cursor:wait}
   .btn-purple{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;padding:10px 20px;font-size:10px}
   .btn-ghost{background:none;border:1px solid #33415566;color:#64748b;padding:7px 12px;font-size:10px}
   .btn-green{background:#10b98118;border:1px solid #10b98150;color:#10b981;padding:6px 14px;font-size:10px;letter-spacing:1px}
-  .btn-draw{
-    padding:7px 14px;font-size:10px;letter-spacing:1px;
-    border:1px solid #33415544;background:none;color:#64748b;
-  }
+  .btn-draw{padding:7px 14px;font-size:10px;letter-spacing:1px;border:1px solid #33415544;background:none;color:#64748b}
   .btn-draw.active{border:2px solid #8b5cf6;background:#8b5cf622;color:#8b5cf6}
   .btn-sm{padding:6px 10px;font-size:10px;border:1px solid #33415533;background:none;color:#334155}
 
-  /* ── Inputs ── */
-  .inp{
-    background:#1e293b;border:1px solid #334155;border-radius:6px;
-    padding:8px 12px;color:#e2e8f0;font-size:12px;
-    font-family:'Space Mono','Courier New',monospace;outline:none;width:100%;
-  }
+  .inp{background:#1e293b;border:1px solid #334155;border-radius:6px;padding:8px 12px;color:#e2e8f0;font-size:12px;font-family:'Space Mono','Courier New',monospace;outline:none;width:100%}
   .inp:focus{border-color:#3b82f688}
-  textarea.inp{resize:none;line-height:1.6}
 
-  /* ── Error ── */
-  .error-bar{
-    background:#ef444415;border:1px solid #ef444440;border-radius:10px;
-    padding:10px 16px;color:#ef4444;font-size:11px;
-    display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
-  }
+  .error-bar{background:#ef444415;border:1px solid #ef444440;border-radius:10px;padding:10px 16px;color:#ef4444;font-size:11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 
-  /* ── Drop zone ── */
-  .drop-zone{
-    border:2px dashed #1e293b;border-radius:16px;padding:64px 40px;
-    cursor:pointer;background:#0d0d1a;transition:all .3s;text-align:center;
-  }
+  .drop-zone{border:2px dashed #1e293b;border-radius:16px;padding:64px 40px;cursor:pointer;background:#0d0d1a;transition:all .3s;text-align:center}
   .drop-zone:hover{border-color:#3b82f688}
 
-  /* ── Grid layouts ── */
   .grid-pdf{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
   .grid-measure{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
 
-  /* ── Toolbar ── */
   .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .page-ctrl{
-    display:flex;align-items:center;gap:8px;
-    border:1px solid #1e293b;border-radius:12px;background:#0d0d1a;padding:5px 10px;
-  }
-  .page-ctrl button{
-    background:none;border:none;color:#64748b;cursor:pointer;
-    font-family:inherit;font-size:16px;line-height:1;
-  }
+  .page-ctrl{display:flex;align-items:center;gap:8px;border:1px solid #1e293b;border-radius:12px;background:#0d0d1a;padding:5px 10px}
+  .page-ctrl button{background:none;border:none;color:#64748b;cursor:pointer;font-family:inherit;font-size:16px;line-height:1}
   .page-ctrl button:disabled{color:#334155;cursor:default}
   .page-ctrl span{font-size:10px;color:#64748b;min-width:36px;text-align:center}
 
-  /* ── Canvas wrap ── */
   .canvas-scroll{overflow:auto;max-height:calc(100vh - 200px)}
   .canvas-wrap{position:relative;display:inline-block;user-select:none}
   .canvas-wrap canvas{display:block;max-width:100%}
   .canvas-wrap svg{position:absolute;top:0;left:0;pointer-events:none}
 
-  /* ── Right panel ── */
   .right-col{display:flex;flex-direction:column;gap:12px}
 
-  /* ── Arrow list item ── */
-  .arrow-item{
-    border:1px solid #33415555;border-radius:8px;padding:10px;
-    background:#1e293b;cursor:pointer;transition:all .18s;
-  }
-  .arrow-item.active-arrow{border-color:var(--ac);background:var(--ac-bg)}
-  .arrow-item-header{display:flex;align-items:center;justify-content:space-between}
+  .arrow-item{border:1px solid #33415555;border-radius:8px;padding:10px;background:#1e293b;cursor:pointer;transition:all .18s}
   .arrow-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
   .arrow-fields{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 
-  /* ── Dim list ── */
-  .dim-list{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow-y:auto}
-  .dim-item{
-    background:#1e293b;border-radius:7px;padding:8px 10px;
-    display:flex;justify-content:space-between;align-items:center;
-  }
+  .dim-list{display:flex;flex-direction:column;gap:4px;max-height:400px;overflow-y:auto}
+  .dim-item{background:#1e293b;border-radius:7px;padding:8px 10px;cursor:pointer;transition:background .15s}
+  .dim-item:hover{background:#293548}
+  .dim-thumb{margin-top:8px;border-radius:4px;overflow:hidden;border:1px solid #334155}
+  .dim-thumb img{width:100%;display:block}
 
-  /* ── CPK Cards ── */
   .cpk-cards{display:flex;flex-direction:column;gap:8px}
-  .cpk-card{
-    border:1px solid #1e293b;border-radius:10px;padding:12px;
-    background:#0d0d1a;cursor:pointer;transition:border-color .2s;
-  }
+  .cpk-card{border:1px solid #1e293b;border-radius:10px;padding:12px;background:#0d0d1a;cursor:pointer;transition:border-color .2s}
   .cpk-card.expanded{border-color:#3b82f688}
-  .cpk-card-header{display:flex;justify-content:space-between;align-items:flex-start}
   .cpk-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:7px}
   .cpk-stat{background:#1e293b;border-radius:6px;padding:4px 6px}
   .cpk-stat-k{font-size:7px;color:#334155;letter-spacing:1px}
   .cpk-stat-v{font-size:10px;color:#64748b;font-weight:700}
 
-  /* CPK bar */
   .cpk-bar{display:flex;align-items:center;gap:8px}
   .cpk-bar-track{flex:1;background:#1a1a2e;border-radius:99px;height:6px;overflow:hidden}
   .cpk-bar-fill{height:100%;border-radius:99px;transition:width .8s ease}
   .cpk-bar-val{font-size:11px;font-weight:700;min-width:36px;text-align:right}
 
-  /* ── Measurement table ── */
+  /* ── Measure table ── */
   .meas-wrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:11px}
   thead tr{background:#0d0d1a;border-bottom:1px solid #1e293b}
-  th{padding:8px;color:#64748b;font-size:8px;text-align:center;white-space:nowrap;font-weight:700}
+  th{padding:6px 8px;color:#64748b;font-size:8px;text-align:center;white-space:nowrap;font-weight:700;position:relative}
   th.no-th{text-align:left;padding-left:12px}
   td{padding:3px 4px;text-align:center;border-bottom:1px solid #1e293b18}
   td.no-td{padding-left:12px;text-align:left;color:#334155;font-weight:700;font-size:10px}
   .stat-row{background:#0d0d1a;border-top:1px solid #1e293b}
   .stat-row td{padding:5px;font-weight:700;font-size:10px}
   .stat-label{padding-left:12px!important;font-size:8px;letter-spacing:1.5px;color:#334155;font-weight:900}
-  .meas-input{
-    width:68px;text-align:center;
-    background:#1e293b;border:1px solid #334155;border-radius:4px;
-    padding:4px 5px;color:#e2e8f0;font-size:11px;
-    font-family:'Space Mono','Courier New',monospace;outline:none;
-  }
+  .meas-input{width:68px;text-align:center;background:#1e293b;border:1px solid #334155;border-radius:4px;padding:4px 5px;color:#e2e8f0;font-size:11px;font-family:'Space Mono','Courier New',monospace;outline:none}
   .meas-input.oos{background:#ef444412;border-color:#ef4444;color:#ef4444}
 
-  /* ── Modal overlay ── */
-  .modal-bg{
-    position:fixed;inset:0;z-index:50;
-    display:flex;align-items:center;justify-content:center;padding:16px;
+  /* ── Thumb hover in TH ── */
+  .th-inner{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .th-thumb-wrap{position:relative;display:inline-block}
+  .th-thumb{width:32px;height:24px;object-fit:cover;border-radius:3px;border:1px solid #334155;display:block;cursor:pointer}
+  .th-thumb-popup{
+    display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    margin-top:4px;z-index:100;
+    background:#0d0d1a;border:2px solid #ef4444;border-radius:8px;
+    padding:4px;box-shadow:0 8px 32px #000a;
+    width:220px;
   }
-  .modal-backdrop{
-    position:absolute;inset:0;background:#00000099;backdrop-filter:blur(10px);
-  }
-  .modal-box{
-    position:relative;background:#0d0d1a;border:1px solid #1e293b;
-    border-radius:16px;padding:28px;width:100%;max-width:400px;
-  }
+  .th-thumb-popup img{width:100%;border-radius:4px;display:block}
+  .th-thumb-wrap:hover .th-thumb-popup{display:block}
+
+  /* ── Paste hint ── */
+  .paste-hint{font-size:9px;color:#3b82f6;letter-spacing:.5px;padding:5px 12px;background:#3b82f60a;border:1px solid #3b82f622;border-radius:6px;margin-bottom:8px}
+
+  .modal-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-backdrop{position:absolute;inset:0;background:#00000099;backdrop-filter:blur(10px)}
+  .modal-box{position:relative;background:#0d0d1a;border:1px solid #1e293b;border-radius:16px;padding:28px;width:100%;max-width:400px}
   .modal-box.arrow-modal{border-color:#8b5cf666;max-width:380px}
 
-  /* ── Sim results ── */
   .sim-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
   .sim-stat-card{border-radius:12px;padding:18px;background:#0d0d1a;text-align:center}
   .sim-stat-lbl{font-size:8px;color:#334155;letter-spacing:2px;margin-bottom:8px}
@@ -213,36 +134,13 @@
   .sim-cpk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .sim-cpk-box{background:#1e293b;border-radius:8px;padding:12px 14px;border:1px solid transparent}
 
-  /* ── Badge ── */
-  .badge{
-    font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;
-    letter-spacing:1px;display:inline-block;
-  }
-
-  /* ── Hint bar ── */
-  .hint-bar{
-    font-size:10px;letter-spacing:.5px;padding:6px 12px;
-    background:#8b5cf60a;border:1px solid #8b5cf622;border-radius:8px;
-    color:#8b5cf6;
-  }
-
-  /* ── Workflow cards ── */
+  .badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:1px;display:inline-block}
+  .hint-bar{font-size:10px;letter-spacing:.5px;padding:6px 12px;background:#8b5cf60a;border:1px solid #8b5cf622;border-radius:8px;color:#8b5cf6}
   .workflow-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
-
-  /* ── Expand/collapse ── */
-  .expandable{overflow:hidden;transition:max-height .3s ease}
-  .dist-chart-wrap{margin-top:10px}
   .cpk-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
   .cpk-detail-box{background:#1a1a2e;border-radius:6px;padding:5px 8px}
+  .pdf-loading{position:absolute;inset:0;background:#0d0d1aaa;display:flex;align-items:center;justify-content:center;border-radius:12px;z-index:5;color:#64748b;font-size:12px}
 
-  /* ── PDF rendering overlay ── */
-  .pdf-loading{
-    position:absolute;inset:0;background:#0d0d1aaa;
-    display:flex;align-items:center;justify-content:center;
-    border-radius:12px;z-index:5;color:#64748b;font-size:12px;
-  }
-
-  /* ── Sections hidden/shown ── */
   .section{display:none}
   .section.active{display:block}
 </style>
@@ -250,7 +148,6 @@
 <body>
 <div class="bg-grid"></div>
 
-<!-- HEADER -->
 <header>
   <div class="header-inner">
     <div class="logo">
@@ -267,7 +164,6 @@
   </div>
 </header>
 
-<!-- STAGE NAV -->
 <div class="stage-nav">
   <div class="stage-nav-inner">
     <button class="stage-btn active" id="nav-upload" onclick="goStage('upload')">📐 01  도면 분석</button>
@@ -277,22 +173,19 @@
 </div>
 
 <main>
-  <!-- ERROR BAR -->
   <div class="error-bar" id="errorBar" style="display:none">
     <span id="errorMsg"></span>
     <button onclick="hideError()" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px;font-family:inherit">×</button>
   </div>
 
-  <!-- ═══ STAGE: UPLOAD ═══ -->
+  <!-- ══ STAGE: UPLOAD ══ -->
   <div class="section active" id="stage-upload">
-    <!-- Drop zone (shown when no PDF loaded) -->
     <div id="dropZoneWrap" style="max-width:580px;margin:40px auto;display:flex;flex-direction:column;gap:20px">
       <div style="text-align:center">
         <h2 style="font-size:26px;font-weight:700;color:#f1f5f9;letter-spacing:-.5px;margin-bottom:8px">도면 업로드</h2>
         <p style="color:#64748b;font-size:12px;line-height:1.7">PDF 도면을 업로드하면 AI가 치수를 인식하고<br>화살표로 수정 포인트를 직접 표시할 수 있습니다</p>
       </div>
-      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()"
-        ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
         <input type="file" id="fileInput" accept=".pdf" onchange="handleFileChange(event)" style="display:none">
         <div style="font-size:44px;margin-bottom:14px">📂</div>
         <div style="font-size:14px;font-weight:700;color:#334155;margin-bottom:6px">PDF 도면 드래그 또는 클릭</div>
@@ -302,19 +195,16 @@
         <div style="font-size:9px;letter-spacing:2px;color:#334155;margin-bottom:14px">WORKFLOW</div>
         <div class="workflow-grid">
           <div><div style="font-size:20px;margin-bottom:6px">📂</div><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px">도면 업로드</div><div style="font-size:9px;color:#334155;line-height:1.6">PDF 드래그&amp;드롭</div></div>
-          <div><div style="font-size:20px;margin-bottom:6px">🤖</div><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px">AI 치수 인식</div><div style="font-size:9px;color:#334155;line-height:1.6">자동 추출</div></div>
+          <div><div style="font-size:20px;margin-bottom:6px">🤖</div><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px">AI 치수 인식</div><div style="font-size:9px;color:#334155;line-height:1.6">자동 추출 + 위치 표시</div></div>
           <div><div style="font-size:20px;margin-bottom:6px">✏️</div><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px">화살표 마킹</div><div style="font-size:9px;color:#334155;line-height:1.6">수정 포인트 직접 표시</div></div>
           <div><div style="font-size:20px;margin-bottom:6px">📊</div><div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px">시뮬레이션</div><div style="font-size:9px;color:#334155;line-height:1.6">CPK 영향 예측</div></div>
         </div>
       </div>
     </div>
 
-    <!-- PDF Viewer (shown when PDF loaded) -->
     <div id="pdfViewerWrap" style="display:none">
       <div class="grid-pdf">
-        <!-- Left: canvas -->
         <div style="display:flex;flex-direction:column;gap:10px">
-          <!-- Toolbar -->
           <div class="toolbar">
             <div class="page-ctrl">
               <button id="btnPrevPage" onclick="changePage(-1)" disabled>‹</button>
@@ -331,10 +221,8 @@
             <button class="btn btn-green" id="btnGoMeasure" style="display:none" onclick="goStage('measure')">측정 입력 →</button>
             <button class="btn btn-sm" onclick="resetPDF()">다른 파일</button>
           </div>
-          <!-- Canvas area -->
-          <div class="card canvas-scroll" id="canvasScroll">
-            <div class="canvas-wrap" id="canvasWrap"
-              onmousedown="onMouseDown(event)" onmousemove="onMouseMove(event)" onmouseup="onMouseUp(event)">
+          <div class="card canvas-scroll">
+            <div class="canvas-wrap" id="canvasWrap" onmousedown="onMouseDown(event)" onmousemove="onMouseMove(event)" onmouseup="onMouseUp(event)">
               <div class="pdf-loading" id="pdfLoading" style="display:none">렌더링 중...</div>
               <canvas id="pdfCanvas"></canvas>
               <svg id="arrowSvg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -343,23 +231,16 @@
           <div class="hint-bar" id="drawHint" style="display:none">✏️  드래그해서 수정할 부위에 화살표를 그리세요 · 여러 개 그릴 수 있습니다</div>
         </div>
 
-        <!-- Right: arrow panel + dim list -->
         <div class="right-col">
-          <!-- Arrow panel -->
           <div class="card card-pad">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
               <div style="font-size:9px;color:#8b5cf6;letter-spacing:2px">✏️ 마킹된 화살표</div>
               <span style="font-size:9px;color:#334155" id="arrowCount"></span>
             </div>
-            <div id="arrowListEmpty" style="font-size:10px;color:#334155;line-height:1.7;padding:8px 0">
-              왼쪽 도면에서 드래그해서<br>수정할 부위에 화살표를 그리세요
-            </div>
+            <div id="arrowListEmpty" style="font-size:10px;color:#334155;line-height:1.7;padding:8px 0">왼쪽 도면에서 드래그해서<br>수정할 부위에 화살표를 그리세요</div>
             <div id="arrowList" style="display:flex;flex-direction:column;gap:6px"></div>
-            <button class="btn btn-purple" id="btnRunSim" style="display:none;width:100%;margin-top:8px" onclick="runSimulation()">
-              🔬  영향 분석 실행
-            </button>
+            <button class="btn btn-purple" id="btnRunSim" style="display:none;width:100%;margin-top:8px" onclick="runSimulation()">🔬  영향 분석 실행</button>
           </div>
-          <!-- Dim list -->
           <div class="card card-pad" id="dimListPanel" style="display:none">
             <div style="font-size:9px;color:#3b82f6cc;letter-spacing:2px;margin-bottom:10px" id="dimListTitle">인식된 치수</div>
             <div class="dim-list" id="dimList"></div>
@@ -369,12 +250,12 @@
     </div>
   </div>
 
-  <!-- ═══ STAGE: MEASURE ═══ -->
+  <!-- ══ STAGE: MEASURE ══ -->
   <div class="section" id="stage-measure">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
       <div>
         <h2 style="font-size:18px;font-weight:700;color:#f1f5f9">측정값 입력 &amp; CPK 분석</h2>
-        <p style="font-size:10px;color:#64748b;margin-top:3px" id="measureSubtitle">치수 · 측정값 입력 시 CPK 자동 계산 · 카드 클릭 → 분포 그래프</p>
+        <p style="font-size:10px;color:#64748b;margin-top:3px" id="measureSubtitle">치수 · 측정값 입력 시 CPK 자동 계산</p>
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <button class="btn btn-ghost" onclick="goStage('upload')">← 도면</button>
@@ -384,13 +265,16 @@
         <button onclick="changeSample(1)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:6px;width:28px;height:28px;cursor:pointer;font-family:inherit;font-size:15px">+</button>
       </div>
     </div>
+
+    <div class="paste-hint" id="pasteHint" style="display:none">
+      📋 Excel에서 복사(Ctrl+C) 후 원하는 셀에서 붙여넣기(Ctrl+V) — 열=치수, 행=시료 순서로 자동 채워집니다
+    </div>
+
     <div class="grid-measure">
-      <!-- CPK cards -->
       <div>
         <div style="font-size:9px;color:#334155;letter-spacing:2px;margin-bottom:8px">CPK 요약</div>
         <div class="cpk-cards" id="cpkCards"></div>
       </div>
-      <!-- Table + sim panel -->
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card" style="overflow:hidden">
           <div class="meas-wrap">
@@ -409,7 +293,7 @@
     </div>
   </div>
 
-  <!-- ═══ STAGE: SIMULATE ═══ -->
+  <!-- ══ STAGE: SIMULATE ══ -->
   <div class="section" id="stage-simulate">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:10px">
       <div>
@@ -425,16 +309,16 @@
   </div>
 </main>
 
-<!-- ═══ ARROW CONFIRM MODAL ═══ -->
+<!-- ══ ARROW CONFIRM MODAL ══ -->
 <div class="modal-bg" id="arrowModal" style="display:none">
   <div class="modal-backdrop" onclick="cancelArrow()"></div>
   <div class="modal-box arrow-modal">
     <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:4px">화살표 정보 입력</div>
-    <div style="font-size:10px;color:#64748b;margin-bottom:20px;line-height:1.6">수정량을 입력하세요. 이 값이 AI 시뮬레이션 분석에 사용됩니다.</div>
+    <div style="font-size:10px;color:#64748b;margin-bottom:20px;line-height:1.6">수정량을 입력하세요. AI 시뮬레이션 분석에 사용됩니다.</div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div>
         <div style="font-size:9px;color:#334155;letter-spacing:1px;margin-bottom:5px">수정량 *</div>
-        <input class="inp" id="arrowDeltaInput" placeholder="+0.2mm  /  -0.15mm  /  +0.3mm" onkeydown="if(event.key==='Enter')confirmArrow()">
+        <input class="inp" id="arrowDeltaInput" placeholder="+0.2mm  /  -0.15mm" onkeydown="if(event.key==='Enter')confirmArrow()">
         <div style="font-size:8px;color:#334155;margin-top:5px">양수(+) = 살 추가 / 음수(-) = 살 제거</div>
       </div>
       <div>
@@ -449,14 +333,12 @@
   </div>
 </div>
 
-<!-- ═══ API KEY MODAL ═══ -->
+<!-- ══ API KEY MODAL ══ -->
 <div class="modal-bg" id="apiModal" style="display:none">
   <div class="modal-backdrop" onclick="closeApiModal()"></div>
   <div class="modal-box">
     <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:6px">Gemini API Key</div>
-    <div style="font-size:10px;color:#64748b;margin-bottom:16px;line-height:1.7">
-      aistudio.google.com에서 발급받은 API Key를 입력하세요.<br>브라우저 로컬에만 저장됩니다.
-    </div>
+    <div style="font-size:10px;color:#64748b;margin-bottom:16px;line-height:1.7">aistudio.google.com에서 발급받은 API Key를 입력하세요.<br>브라우저 로컬에만 저장됩니다.</div>
     <input type="password" class="inp" id="apiKeyInput" placeholder="AIza...">
     <div style="display:flex;gap:10px;margin-top:16px">
       <button class="btn btn-ghost" style="flex:1;padding:10px" onclick="closeApiModal()">취소</button>
@@ -465,18 +347,13 @@
   </div>
 </div>
 
-<!-- ═══ SCRIPTS ═══ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-// ── pdf.js worker ──
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-// ── Gemini SDK via ESM ──
-// We load @google/genai via esm.sh at runtime
 let GoogleGenAI, SchemaType;
-
 async function loadGenAI() {
   if (GoogleGenAI) return;
   const mod = await import('https://esm.sh/@google/genai@1.3.0');
@@ -484,7 +361,7 @@ async function loadGenAI() {
   SchemaType = mod.Type || mod.SchemaType;
 }
 
-// ── State ──────────────────────────────────────────────────────────────────
+// ── State ─────────────────────────────────────────────────────────────────────
 const S = {
   stage: 'upload',
   file: null,
@@ -492,14 +369,19 @@ const S = {
   pdfPage: 1,
   pdfPageCount: 1,
   pdfScale: 1.4,
+  // Dimension: { id, label, nominal, tolerance, usl, lsl, unit, bbox, thumbDataUrl }
+  // bbox: {x,y,w,h} 0~1 정규화 비율 (optional)
+  // thumbDataUrl: cropCanvasToDataUrl 결과 (optional)
   dimensions: [],
   sampleCount: 10,
-  measurements: [],   // array of {dimId: value}
-  cpkResults: {},     // dimId -> CpkResult
+  measurements: [],
+  cpkResults: {},
+  // Arrow: { id, x1,y1,x2,y2, delta, note, color }
+  // x1~y2: 0~1 정규화 비율 (canvas display 크기 대비) — plan 항목1
   arrows: [],
   drawMode: false,
-  draft: null,        // {x1,y1,x2,y2}
-  pendingPos: null,
+  draft: null,       // display 좌표 유지
+  pendingPos: null,  // display 좌표 유지
   activeArrowId: null,
   colorIdx: 0,
   simResults: [],
@@ -508,25 +390,33 @@ const S = {
 };
 
 const ARROW_COLORS = ['#f59e0b','#ef4444','#10b981','#3b82f6','#a78bfa','#ec4899','#06b6d4','#84cc16'];
-const uid = () => Math.random().toString(36).slice(2,9);
+const uid = () => Math.random().toString(36).slice(2, 9);
 
-// ── CPK helpers ──────────────────────────────────────────────────────────────
+// ── plan 항목3: HTML escape 유틸 ──────────────────────────────────────────────
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/"/g,'&quot;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+// ── plan 항목4: calcCpk n<2 → null ───────────────────────────────────────────
 function calcCpk(values, usl, lsl) {
   const n = values.length;
-  if (!n) return null;
+  if (n < 2) return null;
   const mean = values.reduce((a,b)=>a+b,0)/n;
-  const stdDev = Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0)/(n-1||1));
+  const stdDev = Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
   const cp   = stdDev>0 ? (usl-lsl)/(6*stdDev) : 999;
   const cpu  = stdDev>0 ? (usl-mean)/(3*stdDev) : 999;
   const cpl  = stdDev>0 ? (mean-lsl)/(3*stdDev) : 999;
-  const cpk  = Math.min(cpu,cpl);
-  const outOfSpec = values.filter(v=>v>usl||v<lsl).length;
-  return {mean,stdDev,cp,cpk,cpu,cpl,outOfSpec,values};
+  return { mean, stdDev, cp, cpk:Math.min(cpu,cpl), cpu, cpl,
+    outOfSpec: values.filter(v=>v>usl||v<lsl).length, values };
 }
 const cpkColor = v => v>=1.67?'#10b981':v>=1.33?'#3b82f6':v>=1.0?'#f59e0b':'#ef4444';
 const cpkLabel = v => v>=1.67?'매우 양호':v>=1.33?'양호':v>=1.0?'주의':'불량';
 
-// ── Error ────────────────────────────────────────────────────────────────────
+// ── Error ─────────────────────────────────────────────────────────────────────
 function showError(msg) {
   document.getElementById('errorMsg').textContent = msg;
   document.getElementById('errorBar').style.display = 'flex';
@@ -540,44 +430,35 @@ function goStage(name) {
   S.stage = name;
   ['upload','measure','simulate'].forEach(s => {
     document.getElementById('stage-'+s).classList.toggle('active', s===name);
-    const btn = document.getElementById('nav-'+s);
-    btn.classList.toggle('active', s===name);
+    document.getElementById('nav-'+s).classList.toggle('active', s===name);
   });
 }
-
 function updateNavState() {
   const mn = document.getElementById('nav-measure');
   const sn = document.getElementById('nav-simulate');
   mn.disabled = !S.dimensions.length;
-  mn.classList.toggle('done', S.dimensions.length>0 && S.stage==='simulate');
   sn.disabled = !S.simResults.length;
-  sn.classList.toggle('done', false);
   document.getElementById('btnExcel').style.display = S.dimensions.length ? 'inline-flex' : 'none';
   document.getElementById('btnGoMeasure').style.display = S.dimensions.length ? 'inline-flex' : 'none';
+  document.getElementById('pasteHint').style.display = S.dimensions.length ? 'block' : 'none';
 }
 
 // ── PDF ───────────────────────────────────────────────────────────────────────
-function handleDrop(e) {
-  e.preventDefault();
-  const f = e.dataTransfer.files[0];
-  if (f?.type==='application/pdf') loadPDF(f);
-}
-function handleFileChange(e) {
-  const f = e.target.files[0];
-  if (f?.type==='application/pdf') loadPDF(f);
-  else if (f) showError('PDF 파일만 업로드 가능합니다.');
-}
+function handleDrop(e) { e.preventDefault(); const f=e.dataTransfer.files[0]; if(f?.type==='application/pdf') loadPDF(f); }
+function handleFileChange(e) { const f=e.target.files[0]; if(f?.type==='application/pdf') loadPDF(f); else if(f) showError('PDF 파일만 업로드 가능합니다.'); }
+
 async function loadPDF(f) {
-  S.file = f; S.arrows = []; S.dimensions = [];
+  S.file=f; S.arrows=[]; S.dimensions=[];
+  S.simResults=[]; S.simExplanation=''; S.cpkResults={}; S.measurements=[]; S.colorIdx=0;
   hideError();
-  document.getElementById('dropZoneWrap').style.display = 'none';
-  document.getElementById('pdfViewerWrap').style.display = 'block';
-  document.getElementById('dimListPanel').style.display = 'none';
-  document.getElementById('arrowList').innerHTML = '';
-  document.getElementById('arrowListEmpty').style.display = 'block';
-  document.getElementById('arrowCount').textContent = '';
-  document.getElementById('btnRunSim').style.display = 'none';
-  renderArrowList();
+  document.getElementById('dropZoneWrap').style.display='none';
+  document.getElementById('pdfViewerWrap').style.display='block';
+  document.getElementById('dimListPanel').style.display='none';
+  document.getElementById('arrowList').innerHTML='';
+  document.getElementById('arrowListEmpty').style.display='block';
+  document.getElementById('arrowCount').textContent='';
+  document.getElementById('btnRunSim').style.display='none';
+  document.getElementById('simContent').innerHTML='';
   const ab = await f.arrayBuffer();
   S.pdfDoc = await pdfjsLib.getDocument({data:ab}).promise;
   S.pdfPageCount = S.pdfDoc.numPages;
@@ -585,42 +466,58 @@ async function loadPDF(f) {
   updatePageCtrl();
   await renderPdfPage();
 }
+
 async function renderPdfPage() {
   if (!S.pdfDoc) return;
-  document.getElementById('pdfLoading').style.display = 'flex';
+  document.getElementById('pdfLoading').style.display='flex';
   const page = await S.pdfDoc.getPage(S.pdfPage);
-  const vp = page.getViewport({scale: S.pdfScale});
+  const vp = page.getViewport({scale:S.pdfScale});
   const canvas = document.getElementById('pdfCanvas');
-  canvas.width = vp.width; canvas.height = vp.height;
+  canvas.width=vp.width; canvas.height=vp.height;
   await page.render({canvasContext:canvas.getContext('2d'), viewport:vp}).promise;
-  document.getElementById('pdfLoading').style.display = 'none';
-  // Resize SVG overlay
-  const svg = document.getElementById('arrowSvg');
-  svg.setAttribute('width', canvas.getBoundingClientRect().width);
-  svg.setAttribute('height', canvas.getBoundingClientRect().height);
-  svg.style.width = canvas.getBoundingClientRect().width + 'px';
-  svg.style.height = canvas.getBoundingClientRect().height + 'px';
+  document.getElementById('pdfLoading').style.display='none';
+  syncSvgSize();
   renderArrowSvg();
 }
+
+function syncSvgSize() {
+  const canvas = document.getElementById('pdfCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const svg = document.getElementById('arrowSvg');
+  svg.setAttribute('width', rect.width);
+  svg.setAttribute('height', rect.height);
+  svg.style.width = rect.width+'px';
+  svg.style.height = rect.height+'px';
+}
+
 function updatePageCtrl() {
   document.getElementById('pageInfo').textContent = `${S.pdfPage} / ${S.pdfPageCount}`;
-  document.getElementById('btnPrevPage').disabled = S.pdfPage <= 1;
-  document.getElementById('btnNextPage').disabled = S.pdfPage >= S.pdfPageCount;
+  document.getElementById('btnPrevPage').disabled = S.pdfPage<=1;
+  document.getElementById('btnNextPage').disabled = S.pdfPage>=S.pdfPageCount;
   document.getElementById('scaleInfo').textContent = Math.round(S.pdfScale*100)+'%';
 }
 function changePage(delta) {
   S.pdfPage = Math.max(1, Math.min(S.pdfPageCount, S.pdfPage+delta));
   updatePageCtrl(); renderPdfPage();
 }
-function changeScale(delta) {
+
+// plan 항목1: changeScale 후 썸네일 재생성
+async function changeScale(delta) {
   S.pdfScale = Math.max(0.5, Math.min(4, +(S.pdfScale+delta).toFixed(2)));
-  updatePageCtrl(); renderPdfPage();
+  updatePageCtrl();
+  await renderPdfPage();
+  // plan 항목7: scale 변경 후 thumbDataUrl 재생성
+  if (S.dimensions.length) regenerateThumbs();
 }
+
+// plan 항목2: resetPDF 완전 초기화
 function resetPDF() {
   S.file=null; S.pdfDoc=null; S.arrows=[]; S.dimensions=[];
+  S.simResults=[]; S.simExplanation=''; S.cpkResults={}; S.measurements=[]; S.colorIdx=0;
   document.getElementById('dropZoneWrap').style.display='flex';
   document.getElementById('pdfViewerWrap').style.display='none';
   document.getElementById('fileInput').value='';
+  document.getElementById('simContent').innerHTML='';
   updateNavState();
 }
 
@@ -631,313 +528,418 @@ function toggleDrawMode() {
   btn.classList.toggle('active', S.drawMode);
   btn.textContent = S.drawMode ? '✏️ 그리기 ON' : '✏️  화살표 그리기';
   document.getElementById('drawHint').style.display = S.drawMode ? 'block' : 'none';
-  const wrap = document.getElementById('canvasWrap');
-  wrap.style.cursor = S.drawMode ? 'crosshair' : 'default';
+  document.getElementById('canvasWrap').style.cursor = S.drawMode ? 'crosshair' : 'default';
 }
 function getCanvasPos(e) {
   const rect = document.getElementById('pdfCanvas').getBoundingClientRect();
   return {x: e.clientX-rect.left, y: e.clientY-rect.top};
 }
 function onMouseDown(e) {
-  if (!S.drawMode || !S.pdfDoc) return;
-  e.preventDefault();
-  const p = getCanvasPos(e);
-  S.draft = {x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+  if (!S.drawMode||!S.pdfDoc) return; e.preventDefault();
+  const p=getCanvasPos(e); S.draft={x1:p.x,y1:p.y,x2:p.x,y2:p.y};
 }
 function onMouseMove(e) {
-  if (!S.draft || !S.drawMode) return;
-  const p = getCanvasPos(e);
-  S.draft.x2 = p.x; S.draft.y2 = p.y;
-  renderArrowSvg();
+  if (!S.draft||!S.drawMode) return;
+  const p=getCanvasPos(e); S.draft.x2=p.x; S.draft.y2=p.y; renderArrowSvg();
 }
 function onMouseUp(e) {
-  if (!S.draft || !S.drawMode) return;
-  const p = getCanvasPos(e);
+  if (!S.draft||!S.drawMode) return;
+  const p=getCanvasPos(e);
   const dx=p.x-S.draft.x1, dy=p.y-S.draft.y1;
   if (Math.sqrt(dx*dx+dy*dy)>12) {
-    S.pendingPos = {x1:S.draft.x1,y1:S.draft.y1,x2:p.x,y2:p.y};
+    S.pendingPos={...S.draft, x2:p.x, y2:p.y}; // display 좌표 유지
     document.getElementById('arrowDeltaInput').value='';
     document.getElementById('arrowNoteInput').value='';
     document.getElementById('arrowModal').style.display='flex';
     setTimeout(()=>document.getElementById('arrowDeltaInput').focus(),50);
   }
-  S.draft = null;
-  renderArrowSvg();
+  S.draft=null; renderArrowSvg();
 }
+
+// plan 항목1: confirmArrow에서 정규화 저장
 function confirmArrow() {
   if (!S.pendingPos) return;
+  const rect = document.getElementById('pdfCanvas').getBoundingClientRect();
+  const W = rect.width||1, H = rect.height||1;
   const color = ARROW_COLORS[S.colorIdx % ARROW_COLORS.length]; S.colorIdx++;
   const delta = document.getElementById('arrowDeltaInput').value.trim();
   const note  = document.getElementById('arrowNoteInput').value.trim();
-  S.arrows.push({id:uid(), ...S.pendingPos, delta, note, color});
-  S.pendingPos = null;
+  S.arrows.push({
+    id: uid(),
+    x1: S.pendingPos.x1/W, y1: S.pendingPos.y1/H,  // 0~1 정규화
+    x2: S.pendingPos.x2/W, y2: S.pendingPos.y2/H,
+    delta, note, color
+  });
+  S.pendingPos=null;
   document.getElementById('arrowModal').style.display='none';
-  renderArrowSvg();
-  renderArrowList();
+  renderArrowSvg(); renderArrowList();
 }
 function cancelArrow() {
-  S.pendingPos = null;
+  S.pendingPos=null;
   document.getElementById('arrowModal').style.display='none';
 }
 function deleteArrow(id) {
-  S.arrows = S.arrows.filter(a=>a.id!==id);
+  S.arrows=S.arrows.filter(a=>a.id!==id);
   if (S.activeArrowId===id) S.activeArrowId=null;
   renderArrowSvg(); renderArrowList();
 }
 function setActiveArrow(id) {
-  S.activeArrowId = S.activeArrowId===id ? null : id;
+  S.activeArrowId=S.activeArrowId===id?null:id;
   renderArrowSvg(); renderArrowList();
 }
 function updateArrowField(id, field, val) {
-  const a = S.arrows.find(a=>a.id===id);
+  const a=S.arrows.find(a=>a.id===id);
   if (a) { a[field]=val; renderArrowSvg(); }
 }
 
-// ── SVG Arrow renderer ────────────────────────────────────────────────────────
+// plan 항목1: renderArrowSvg에서 정규화 → display 좌표 복원
 function renderArrowSvg() {
-  const canvas = document.getElementById('pdfCanvas');
-  const rect = canvas.getBoundingClientRect();
-  const svg = document.getElementById('arrowSvg');
-  svg.setAttribute('width', rect.width);
-  svg.setAttribute('height', rect.height);
-  svg.style.width = rect.width+'px';
-  svg.style.height = rect.height+'px';
+  const canvas=document.getElementById('pdfCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const W=rect.width, H=rect.height;
+  syncSvgSize();
 
-  let html = '';
-  const drawArrow = (x1,y1,x2,y2,color,label,selected,id,clickable) => {
+  let html='';
+  const drawArrow=(x1,y1,x2,y2,color,label,selected,id,clickable)=>{
     const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
-    if (len<6) return '';
+    if(len<6) return '';
     const ux=dx/len,uy=dy/len,HL=16,ang=28*Math.PI/180;
     const ax1=x2-HL*(ux*Math.cos(ang)-uy*Math.sin(ang));
     const ay1=y2-HL*(uy*Math.cos(ang)+ux*Math.sin(ang));
     const ax2=x2-HL*(ux*Math.cos(ang)+uy*Math.sin(ang));
     const ay2=y2-HL*(uy*Math.cos(ang)-ux*Math.sin(ang));
     const lx=(x1+x2)/2-uy*20, ly=(y1+y2)/2+ux*20;
-    let s = clickable ? `<g onclick="setActiveArrow('${id}')" style="cursor:pointer;pointer-events:all">` : '<g>';
-    if (selected) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="12" stroke-opacity=".18" stroke-linecap="round"/>`;
+    // plan 항목3: label escape
+    const safeLabel = esc(label||'');
+    let s=clickable?`<g onclick="setActiveArrow('${id}')" style="cursor:pointer;pointer-events:all">`:'<g>';
+    if(selected) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="12" stroke-opacity=".18" stroke-linecap="round"/>`;
     s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${selected?2.5:2}" stroke-linecap="round"/>`;
     s+=`<polygon points="${x2},${y2} ${ax1},${ay1} ${ax2},${ay2}" fill="${color}"/>`;
-    if (label) {
+    if(safeLabel){
       s+=`<rect x="${lx-24}" y="${ly-11}" width="48" height="18" rx="4" fill="#06060f" fill-opacity=".9" stroke="${color}" stroke-width="1.2"/>`;
-      s+=`<text x="${lx}" y="${ly+2}" font-size="9" fill="${color}" text-anchor="middle" font-weight="700" font-family="monospace">${label}</text>`;
+      s+=`<text x="${lx}" y="${ly+2}" font-size="9" fill="${color}" text-anchor="middle" font-weight="700" font-family="monospace">${safeLabel}</text>`;
     }
-    s+='</g>';
-    return s;
+    s+='</g>'; return s;
   };
 
-  S.arrows.forEach(a => {
-    html += drawArrow(a.x1,a.y1,a.x2,a.y2,a.color,a.delta||a.note||'',S.activeArrowId===a.id,a.id,true);
+  S.arrows.forEach(a=>{
+    // 정규화 → display 좌표 복원
+    const x1=a.x1*W, y1=a.y1*H, x2=a.x2*W, y2=a.y2*H;
+    html+=drawArrow(x1,y1,x2,y2,a.color,a.delta||a.note||'',S.activeArrowId===a.id,a.id,true);
   });
-  if (S.draft) {
-    html += drawArrow(S.draft.x1,S.draft.y1,S.draft.x2,S.draft.y2,'#ffffffaa','',false,'__draft__',false);
+  if(S.draft){
+    html+=drawArrow(S.draft.x1,S.draft.y1,S.draft.x2,S.draft.y2,'#ffffffaa','',false,'__draft__',false);
   }
-  svg.innerHTML = html;
+  document.getElementById('arrowSvg').innerHTML=html;
 }
 
-// ── Arrow list UI ─────────────────────────────────────────────────────────────
+// plan 항목3: renderArrowList escape 적용
 function renderArrowList() {
-  const list = document.getElementById('arrowList');
-  const empty = document.getElementById('arrowListEmpty');
-  const count = document.getElementById('arrowCount');
-  const runBtn = document.getElementById('btnRunSim');
-
-  if (!S.arrows.length) {
+  const list=document.getElementById('arrowList');
+  const empty=document.getElementById('arrowListEmpty');
+  const count=document.getElementById('arrowCount');
+  const runBtn=document.getElementById('btnRunSim');
+  if(!S.arrows.length){
     list.innerHTML=''; empty.style.display='block'; runBtn.style.display='none'; count.textContent=''; return;
   }
   empty.style.display='none';
-  count.textContent = S.arrows.length+'개';
+  count.textContent=S.arrows.length+'개';
   runBtn.style.display='block';
-
-  list.innerHTML = S.arrows.map((a,i) => {
-    const isActive = S.activeArrowId===a.id;
+  list.innerHTML=S.arrows.map((a,i)=>{
+    const isActive=S.activeArrowId===a.id;
     return `
-    <div class="arrow-item ${isActive?'active-arrow':''}" style="--ac:${a.color};--ac-bg:${a.color}0e;${isActive?`border-color:${a.color}`:''}">
-      <div class="arrow-item-header" onclick="setActiveArrow('${a.id}')">
+    <div class="arrow-item" style="border-color:${isActive?a.color:'#33415555'};background:${isActive?a.color+'0e':'#1e293b'}">
+      <div style="display:flex;align-items:center;justify-content:space-between" onclick="setActiveArrow('${a.id}')">
         <div style="display:flex;align-items:center;gap:7px">
           <div class="arrow-dot" style="background:${a.color}"></div>
           <span style="font-size:10px;color:#e2e8f0;font-weight:700">화살표 ${i+1}</span>
-          ${a.delta?`<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${a.delta}</span>`:''}
+          ${a.delta?`<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${esc(a.delta)}</span>`:''}
         </div>
         <button onclick="event.stopPropagation();deleteArrow('${a.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;font-family:inherit;line-height:1">×</button>
       </div>
       ${isActive?`
       <div class="arrow-fields">
-        <div>
-          <div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">수정량 (예: +0.2mm)</div>
-          <input class="inp" value="${a.delta}" placeholder="+0.2mm" oninput="updateArrowField('${a.id}','delta',this.value)" style="font-size:12px">
-        </div>
-        <div>
-          <div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">메모</div>
-          <input class="inp" value="${a.note}" placeholder="예: 좌측 살 추가" oninput="updateArrowField('${a.id}','note',this.value)" style="font-size:12px">
-        </div>
+        <div><div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">수정량 (예: +0.2mm)</div>
+          <input class="inp" value="${esc(a.delta)}" placeholder="+0.2mm" oninput="updateArrowField('${a.id}','delta',this.value)" style="font-size:12px"></div>
+        <div><div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">메모</div>
+          <input class="inp" value="${esc(a.note)}" placeholder="예: 좌측 살 추가" oninput="updateArrowField('${a.id}','note',this.value)" style="font-size:12px"></div>
       </div>`:''}
     </div>`;
   }).join('');
 }
 
-// ── AI: Extract dimensions ─────────────────────────────────────────────────────
+// ── plan 항목7: 치수 위치 썸네일 ─────────────────────────────────────────────
+
+// bbox {x,y,w,h} 0~1 정규화 → pdfCanvas crop → dataUrl (빨간 테두리 포함)
+function cropCanvasToDataUrl(bbox) {
+  const src=document.getElementById('pdfCanvas');
+  if(!src||!bbox) return null;
+  const W=src.width, H=src.height;
+  const pad=0.04;
+  const sx=Math.max(0,(bbox.x-pad))*W;
+  const sy=Math.max(0,(bbox.y-pad))*H;
+  const sw=Math.min(W-sx,(bbox.w+pad*2)*W);
+  const sh=Math.min(H-sy,(bbox.h+pad*2)*H);
+  if(sw<4||sh<4) return null;
+  const c=document.createElement('canvas');
+  c.width=sw; c.height=sh;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+  // 빨간 테두리
+  ctx.strokeStyle='#ef4444';
+  ctx.lineWidth=Math.max(2, Math.min(sw,sh)*0.03);
+  ctx.strokeRect(ctx.lineWidth/2,ctx.lineWidth/2,sw-ctx.lineWidth,sh-ctx.lineWidth);
+  return c.toDataURL('image/png');
+}
+
+function regenerateThumbs() {
+  S.dimensions.forEach(d=>{
+    d.thumbDataUrl = d.bbox ? cropCanvasToDataUrl(d.bbox) : null;
+  });
+  renderDimList();
+  renderMeasureTable();
+  renderCpkCards();
+}
+
+// ── AI: Extract dimensions ────────────────────────────────────────────────────
 async function extractDimensions() {
-  if (!S.file) return;
-  const key = S.apiKey;
-  if (!key) { openApiModal(); return; }
-  const btn = document.getElementById('btnExtract');
-  btn.textContent = '⟳  분석중...'; btn.disabled=true;
-  hideError();
+  if(!S.file) return;
+  const key=S.apiKey; if(!key){openApiModal();return;}
+  const btn=document.getElementById('btnExtract');
+  btn.textContent='⟳  분석중...'; btn.disabled=true; hideError();
   try {
     await loadGenAI();
-    const b64 = await fileToB64(S.file);
-    const ai = new GoogleGenAI({apiKey:key});
-    const resp = await ai.models.generateContent({
+    const b64=await fileToB64(S.file);
+    const ai=new GoogleGenAI({apiKey:key});
+    const resp=await ai.models.generateContent({
       model:'gemini-2.5-pro',
       contents:[{parts:[
-        {text:`You are a metrology engineer. Analyze this 2D technical drawing PDF.\nExtract ALL dimensions:\n- label: short Korean or English name\n- nominal: numeric target value\n- tolerance: string e.g. "±0.05" or "+0.1/-0.05"\n- usl: nominal + upper tolerance\n- lsl: nominal - lower tolerance\n- unit: mm/inch\nReturn only a JSON array.`},
+        {text:`You are a metrology engineer. Analyze this 2D technical drawing PDF.
+Extract ALL dimensions. For each dimension return:
+- label: short Korean or English name
+- nominal: numeric target value
+- tolerance: string e.g. "±0.05" or "+0.1/-0.05"
+- usl: nominal + upper tolerance
+- lsl: nominal - lower tolerance
+- unit: mm/inch
+- bbox: object with x, y, w, h values (each 0.0 to 1.0 as a ratio of the full image dimensions) indicating where that dimension annotation appears in the drawing. Include a small amount of padding around the dimension line and its text.
+
+Return only a JSON array.`},
         {inlineData:{mimeType:'application/pdf',data:b64}}
       ]}],
       config:{
         responseMimeType:'application/json',
-        responseSchema:{
-          type:'array',
-          items:{type:'object',
-            properties:{label:{type:'string'},nominal:{type:'number'},tolerance:{type:'string'},usl:{type:'number'},lsl:{type:'number'},unit:{type:'string'}},
-            required:['label','nominal','tolerance','usl','lsl','unit']}
-        }
+        responseSchema:{type:'array',items:{type:'object',
+          properties:{
+            label:{type:'string'},nominal:{type:'number'},tolerance:{type:'string'},
+            usl:{type:'number'},lsl:{type:'number'},unit:{type:'string'},
+            bbox:{type:'object',properties:{x:{type:'number'},y:{type:'number'},w:{type:'number'},h:{type:'number'}}}
+          },
+          required:['label','nominal','tolerance','usl','lsl','unit']
+        }}
       }
     });
-    const parsed = JSON.parse(resp.text||'[]');
-    S.dimensions = parsed.map(d=>({...d,id:uid(),unit:d.unit||'mm',usl:d.usl??d.nominal+0.1,lsl:d.lsl??d.nominal-0.1}));
+    const parsed=JSON.parse(resp.text||'[]');
+    S.dimensions=parsed.map(d=>({
+      ...d, id:uid(), unit:d.unit||'mm',
+      usl:d.usl??d.nominal+0.1, lsl:d.lsl??d.nominal-0.1,
+      bbox:d.bbox||null, thumbDataUrl:null
+    }));
+    // plan 항목7: AI 완료 직후 thumbDataUrl 생성
+    S.dimensions.forEach(d=>{
+      d.thumbDataUrl = d.bbox ? cropCanvasToDataUrl(d.bbox) : null;
+    });
     initMeasurements();
     renderDimList();
     renderMeasureTable();
     renderCpkCards();
     updateNavState();
-    document.getElementById('measureSubtitle').textContent = `${S.dimensions.length}개 치수 · 측정값 입력 시 CPK 자동 계산 · 카드 클릭 → 분포 그래프`;
-  } catch(err) { showError(err.message||'도면 분석 오류'); }
-  finally { btn.textContent='🤖  AI 치수 인식'; btn.disabled=false; }
+    document.getElementById('measureSubtitle').textContent=`${S.dimensions.length}개 치수 인식 · 측정값 입력 시 CPK 자동 계산`;
+  } catch(err){showError(err.message||'도면 분석 오류');}
+  finally{btn.textContent='🤖  AI 치수 인식';btn.disabled=false;}
 }
 
-// ── Dimension list UI ─────────────────────────────────────────────────────────
+// plan 항목7: renderDimList에 썸네일 토글 추가
+let expandedThumbId=null;
 function renderDimList() {
-  const panel = document.getElementById('dimListPanel');
-  const list  = document.getElementById('dimList');
-  panel.style.display = S.dimensions.length ? 'block' : 'none';
-  document.getElementById('dimListTitle').textContent = `인식된 치수 (${S.dimensions.length})`;
-  list.innerHTML = S.dimensions.map(d=>`
-    <div class="dim-item">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#e2e8f0">${d.label}</div>
-        <div style="font-size:9px;color:#334155;margin-top:1px">${d.tolerance}</div>
+  const panel=document.getElementById('dimListPanel');
+  const list=document.getElementById('dimList');
+  panel.style.display=S.dimensions.length?'block':'none';
+  document.getElementById('dimListTitle').textContent=`인식된 치수 (${S.dimensions.length})`;
+  list.innerHTML=S.dimensions.map(d=>{
+    const isOpen=expandedThumbId===d.id;
+    return `
+    <div class="dim-item" onclick="toggleDimThumb('${d.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#e2e8f0">${esc(d.label)}</div>
+          <div style="font-size:9px;color:#334155;margin-top:1px">${esc(d.tolerance)}</div>
+        </div>
+        <div style="text-align:right;display:flex;align-items:center;gap:8px">
+          ${d.thumbDataUrl?`<div style="width:28px;height:20px;overflow:hidden;border-radius:3px;border:1px solid #334155;flex-shrink:0"><img src="${d.thumbDataUrl}" style="width:100%;height:100%;object-fit:cover"></div>`:''}
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#60a5fa">${d.nominal}</div>
+            <div style="font-size:9px;color:#334155">${d.unit}</div>
+          </div>
+        </div>
       </div>
-      <div style="text-align:right">
-        <div style="font-size:12px;font-weight:700;color:#60a5fa">${d.nominal}</div>
-        <div style="font-size:9px;color:#334155">${d.unit}</div>
-      </div>
-    </div>`).join('');
+      ${isOpen&&d.thumbDataUrl?`
+      <div class="dim-thumb">
+        <img src="${d.thumbDataUrl}" style="width:100%;display:block">
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+function toggleDimThumb(id) {
+  expandedThumbId=expandedThumbId===id?null:id;
+  renderDimList();
 }
 
 // ── Measurements ──────────────────────────────────────────────────────────────
 function initMeasurements() {
-  const prev = S.measurements;
-  S.measurements = Array.from({length:S.sampleCount},(_,i)=>{
-    const ex = prev[i]||{};
+  const prev=S.measurements;
+  S.measurements=Array.from({length:S.sampleCount},(_,i)=>{
+    const ex=prev[i]||{};
     const row={};
-    S.dimensions.forEach(d=>{ row[d.id]=ex[d.id]??''; });
+    S.dimensions.forEach(d=>{row[d.id]=ex[d.id]??'';});
     return row;
   });
 }
 function changeSample(delta) {
-  S.sampleCount = Math.max(2, Math.min(50, S.sampleCount+delta));
-  document.getElementById('sampleCountDisplay').textContent = S.sampleCount;
+  S.sampleCount=Math.max(2,Math.min(50,S.sampleCount+delta));
+  document.getElementById('sampleCountDisplay').textContent=S.sampleCount;
   initMeasurements();
   renderMeasureTable();
   recalcCpk();
   renderCpkCards();
 }
+
+// 단일 셀 변경 (기존 경로)
 function setMeasurement(ri, dimId, val) {
-  S.measurements[ri][dimId] = val;
+  S.measurements[ri][dimId]=val;
   recalcCpk();
-  renderCpkCards();
-  // update cell color
-  const dim = S.dimensions.find(d=>d.id===dimId);
-  const v = parseFloat(val);
-  const oos = !isNaN(v) && (v>dim.usl||v<dim.lsl);
-  const inp = document.querySelector(`input[data-ri="${ri}"][data-dim="${dimId}"]`);
-  if (inp) {
+  // 셀 색상만 직접 조작 (전체 재렌더 없음)
+  const dim=S.dimensions.find(d=>d.id===dimId);
+  const v=parseFloat(val);
+  const oos=!isNaN(v)&&dim&&(v>dim.usl||v<dim.lsl);
+  const inp=document.querySelector(`input[data-ri="${ri}"][data-dim="${dimId}"]`);
+  if(inp){
     inp.classList.toggle('oos',oos);
-    inp.style.background = oos?'#ef444412':'#1e293b';
-    inp.style.borderColor = oos?'#ef4444':'#334155';
-    inp.style.color = oos?'#ef4444':'#e2e8f0';
+    inp.style.background=oos?'#ef444412':'#1e293b';
+    inp.style.borderColor=oos?'#ef4444':'#334155';
+    inp.style.color=oos?'#ef4444':'#e2e8f0';
   }
-  // update stat rows
   renderStatRows();
+  renderCpkCards();
 }
+
+// plan 항목6: Excel 붙여넣기 배치 경로
+function handleTablePaste(e, startRi, startDimIdx) {
+  e.preventDefault();
+  const text=e.clipboardData.getData('text/plain');
+  if(!text.trim()) return;
+  const rows=text.trim().split(/\r?\n/);
+  rows.forEach((row,rOffset)=>{
+    const ri=startRi+rOffset;
+    if(ri>=S.sampleCount) return;
+    const cols=row.split('\t');
+    cols.forEach((val,cOffset)=>{
+      const dimIdx=startDimIdx+cOffset;
+      if(dimIdx>=S.dimensions.length) return;
+      const dimId=S.dimensions[dimIdx].id;
+      S.measurements[ri][dimId]=val.trim();
+    });
+  });
+  // 배치 경로: recalcCpk → 전체 재렌더 한 번
+  recalcCpk();
+  renderMeasureTable();
+  renderCpkCards();
+}
+
 function recalcCpk() {
   S.cpkResults={};
   S.dimensions.forEach(d=>{
     const vals=S.measurements.map(r=>parseFloat(String(r[d.id]))).filter(v=>!isNaN(v));
-    if (vals.length>=2) S.cpkResults[d.id]=calcCpk(vals,d.usl,d.lsl);
+    if(vals.length>=2) S.cpkResults[d.id]=calcCpk(vals,d.usl,d.lsl);
   });
 }
-function renderMeasureTable() {
-  if (!S.dimensions.length) return;
-  const head = document.getElementById('measHead');
-  head.innerHTML = `<th class="no-th">NO.</th>`+
-    S.dimensions.map(d=>`<th><div style="font-weight:700">${d.label}</div><div style="color:#334155;font-weight:400;margin-top:1px">${d.nominal}${d.unit}</div></th>`).join('');
 
-  const body = document.getElementById('measBody');
-  body.innerHTML = S.measurements.map((row,ri)=>`
+// plan 항목7: renderMeasureTable에 썸네일 호버 팝업 추가 + plan 항목6: data-dim-idx + onpaste
+function renderMeasureTable() {
+  if(!S.dimensions.length) return;
+  const head=document.getElementById('measHead');
+  head.innerHTML=`<th class="no-th">NO.</th>`+
+    S.dimensions.map((d,dimIdx)=>`
+    <th>
+      <div class="th-inner">
+        ${d.thumbDataUrl?`
+        <div class="th-thumb-wrap">
+          <img class="th-thumb" src="${d.thumbDataUrl}" title="${esc(d.label)}">
+          <div class="th-thumb-popup">
+            <img src="${d.thumbDataUrl}">
+            <div style="font-size:9px;color:#64748b;margin-top:4px;text-align:center">${esc(d.label)}</div>
+          </div>
+        </div>`:''}
+        <div style="font-weight:700">${esc(d.label)}</div>
+        <div style="color:#334155;font-weight:400;margin-top:1px">${d.nominal}${esc(d.unit)}</div>
+      </div>
+    </th>`).join('');
+
+  const body=document.getElementById('measBody');
+  body.innerHTML=S.measurements.map((row,ri)=>`
     <tr>
       <td class="no-td">${ri+1}</td>
-      ${S.dimensions.map(d=>{
+      ${S.dimensions.map((d,dimIdx)=>{
         const v=parseFloat(String(row[d.id]));
         const oos=!isNaN(v)&&(v>d.usl||v<d.lsl);
         return `<td><input class="meas-input${oos?' oos':''}" type="number" step="0.001"
-          value="${row[d.id]}" data-ri="${ri}" data-dim="${d.id}"
+          value="${esc(String(row[d.id]))}"
+          data-ri="${ri}" data-dim="${d.id}" data-dim-idx="${dimIdx}"
           onchange="setMeasurement(${ri},'${d.id}',this.value)"
+          onpaste="handleTablePaste(event,${ri},${dimIdx})"
           style="${oos?'background:#ef444412;border-color:#ef4444;color:#ef4444':''}"></td>`;
       }).join('')}
     </tr>`).join('');
 
-  // stat rows
   renderStatRows();
 }
+
 function renderStatRows() {
-  // Remove old stat rows
   document.querySelectorAll('.stat-row').forEach(r=>r.remove());
-  const body = document.getElementById('measBody');
+  const body=document.getElementById('measBody');
   [
-    {l:'MEAN', f:r=>r?r.mean.toFixed(4):'—', c:r=>r?'#fbbf24':'#334155'},
-    {l:'σ',    f:r=>r?r.stdDev.toFixed(4):'—', c:_=>'#64748b'},
-    {l:'Cpk',  f:r=>r?r.cpk.toFixed(3):'—',   c:r=>r?cpkColor(r.cpk):'#334155'},
+    {l:'MEAN',f:r=>r?r.mean.toFixed(4):'—',c:r=>r?'#fbbf24':'#334155'},
+    {l:'σ',   f:r=>r?r.stdDev.toFixed(4):'—',c:_=>'#64748b'},
+    {l:'Cpk', f:r=>r?r.cpk.toFixed(3):'—', c:r=>r?cpkColor(r.cpk):'#334155'},
   ].forEach(({l,f,c})=>{
-    const tr=document.createElement('tr');
-    tr.className='stat-row';
+    const tr=document.createElement('tr'); tr.className='stat-row';
     tr.innerHTML=`<td class="stat-label">${l}</td>`+
       S.dimensions.map(d=>{
         const r=S.cpkResults[d.id];
-        const val=f(r&&r.values.length>=2?r:null);
+        const v=f(r&&r.values.length>=2?r:null);
         const col=typeof c==='function'?c(r&&r.values.length>=2?r:null):'#334155';
-        return `<td style="color:${col}">${val}</td>`;
+        return `<td style="color:${col}">${v}</td>`;
       }).join('');
     body.appendChild(tr);
   });
 }
 
 // ── CPK Cards ─────────────────────────────────────────────────────────────────
-let expandedDimId = null;
+let expandedDimId=null;
 function renderCpkCards() {
-  const container = document.getElementById('cpkCards');
-  container.innerHTML = S.dimensions.map(dim=>{
-    const r = S.cpkResults[dim.id];
-    const has = r && r.values.length>=2;
-    const exp = expandedDimId===dim.id;
-    const color = has?cpkColor(r.cpk):'#334155';
-    const pct = has?Math.min(100,(r.cpk/2)*100):0;
+  const container=document.getElementById('cpkCards');
+  container.innerHTML=S.dimensions.map(dim=>{
+    const r=S.cpkResults[dim.id];
+    const has=r&&r.values.length>=2;
+    const exp=expandedDimId===dim.id;
+    const color=has?cpkColor(r.cpk):'#334155';
+    const pct=has?Math.min(100,(r.cpk/2)*100):0;
     return `
     <div class="cpk-card${exp?' expanded':''}" onclick="toggleCpkCard('${dim.id}')">
-      <div class="cpk-card-header" style="margin-bottom:${has?8:4}px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:${has?8:4}px">
         <div>
-          <div style="font-size:11px;font-weight:700;color:#e2e8f0">${dim.label}</div>
-          <div style="font-size:9px;color:#334155;margin-top:2px">${dim.nominal}${dim.unit} · ${dim.tolerance}</div>
+          <div style="font-size:11px;font-weight:700;color:#e2e8f0">${esc(dim.label)}</div>
+          <div style="font-size:9px;color:#334155;margin-top:2px">${dim.nominal}${esc(dim.unit)} · ${esc(dim.tolerance)}</div>
         </div>
         ${has?`<span class="badge" style="background:${color}1a;color:${color};border:1px solid ${color}44">${cpkLabel(r.cpk)}</span>`:''}
       </div>
@@ -950,34 +952,30 @@ function renderCpkCards() {
         ${[['μ',r.mean.toFixed(3)],['σ',r.stdDev.toFixed(4)],['NG',r.outOfSpec+'개']].map(([k,v])=>`
         <div class="cpk-stat"><div class="cpk-stat-k">${k}</div><div class="cpk-stat-v">${v}</div></div>`).join('')}
       </div>
-      ${exp?`<div class="dist-chart-wrap">${buildDistChart(dim,r)}</div>
+      ${exp?`<div style="margin-top:10px">${buildDistChart(dim,r)}</div>
       <div class="cpk-detail-grid">
         ${[['Cp',r.cp.toFixed(3)],['Cpk',r.cpk.toFixed(3)],['CPU',r.cpu.toFixed(3)],['CPL',r.cpl.toFixed(3)]].map(([k,v])=>`
-        <div class="cpk-detail-box">
-          <div style="font-size:8px;color:#334155;letter-spacing:1px">${k}</div>
-          <div style="font-size:13px;color:${cpkColor(parseFloat(v))};font-weight:700">${v}</div>
-        </div>`).join('')}
+        <div class="cpk-detail-box"><div style="font-size:8px;color:#334155;letter-spacing:1px">${k}</div>
+        <div style="font-size:13px;color:${cpkColor(parseFloat(v))};font-weight:700">${v}</div></div>`).join('')}
       </div>`:''}
       `:`<div style="font-size:9px;color:#1e293b;margin-top:2px">— 입력 대기중</div>`}
     </div>`;
   }).join('');
 }
-function toggleCpkCard(id) {
-  expandedDimId = expandedDimId===id?null:id;
-  renderCpkCards();
-}
+function toggleCpkCard(id) { expandedDimId=expandedDimId===id?null:id; renderCpkCards(); }
+
 function buildDistChart(dim,r) {
   const W=258,H=72;
   const range=Math.max(dim.usl-dim.lsl,0.001);
   const lo=dim.lsl-range*0.4, hi=dim.usl+range*0.4;
   const toX=v=>((v-lo)/(hi-lo))*W;
-  const bins=10,bW=(hi-lo)/bins;
+  const bins=10, bW=(hi-lo)/bins;
   const counts=Array(bins).fill(0);
   r.values.forEach(v=>{const b=Math.min(bins-1,Math.max(0,Math.floor((v-lo)/bW)));counts[b]++;});
   const mC=Math.max(...counts,1);
   const xs=Array.from({length:61},(_,i)=>lo+(i/60)*(hi-lo));
   const nY=x=>Math.exp(-0.5*((x-r.mean)/(r.stdDev||0.0001))**2);
-  const ys=xs.map(nY),mY=Math.max(...ys,0.001);
+  const ys=xs.map(nY), mY=Math.max(...ys,0.001);
   const pts=xs.map((x,i)=>`${toX(x)},${H-4-(ys[i]/mY)*(H-16)}`).join(' ');
   return `<svg width="${W}" height="${H+10}" style="overflow:visible">
     <rect x="0" y="0" width="${toX(dim.lsl)}" height="${H}" fill="#ef444410"/>
@@ -993,18 +991,17 @@ function buildDistChart(dim,r) {
   </svg>`;
 }
 
-// ── Composite canvas → base64 for Gemini ─────────────────────────────────────
+// ── compositeToB64: plan 항목1 — 정규화 → canvas 픽셀 좌표 ──────────────────
 function compositeToB64() {
-  const pdfCanvas = document.getElementById('pdfCanvas');
+  const pdfCanvas=document.getElementById('pdfCanvas');
   const W=pdfCanvas.width, H=pdfCanvas.height;
   const comp=document.createElement('canvas');
   comp.width=W; comp.height=H;
   const ctx=comp.getContext('2d');
   ctx.drawImage(pdfCanvas,0,0);
-  const rect=pdfCanvas.getBoundingClientRect();
-  const scaleX=W/(rect.width||1), scaleY=H/(rect.height||1);
   S.arrows.forEach(a=>{
-    const x1=a.x1*scaleX,y1=a.y1*scaleY,x2=a.x2*scaleX,y2=a.y2*scaleY;
+    // 정규화 → canvas 픽셀 좌표 (display 비율 경유 없음)
+    const x1=a.x1*W, y1=a.y1*H, x2=a.x2*W, y2=a.y2*H;
     const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
     if(len<4) return;
     const ux=dx/len,uy=dy/len,HL=22,ang=28*Math.PI/180;
@@ -1018,7 +1015,7 @@ function compositeToB64() {
     ctx.closePath(); ctx.fill();
     const txt=a.delta||a.note;
     if(txt){
-      const lx=(x1+x2)/2-uy*28,ly=(y1+y2)/2+ux*28;
+      const lx=(x1+x2)/2-uy*28, ly=(y1+y2)/2+ux*28;
       ctx.font='bold 16px monospace';
       const tw=ctx.measureText(txt).width;
       ctx.fillStyle='#06060f'; ctx.globalAlpha=0.85;
@@ -1035,41 +1032,48 @@ function compositeToB64() {
 
 // ── AI: Simulate ──────────────────────────────────────────────────────────────
 async function runSimulation() {
-  if (!S.arrows.length) { showError('먼저 도면에 화살표를 그려주세요.'); return; }
-  const key = S.apiKey;
-  if (!key) { openApiModal(); return; }
-  const btn = document.getElementById('btnRunSim');
-  btn.textContent='⟳  AI 분석 중...'; btn.disabled=true;
-  hideError();
+  if(!S.arrows.length){showError('먼저 도면에 화살표를 그려주세요.');return;}
+  const key=S.apiKey; if(!key){openApiModal();return;}
+  const btn=document.getElementById('btnRunSim');
+  btn.textContent='⟳  AI 분석 중...'; btn.disabled=true; hideError();
   S.simResults=[]; S.simExplanation='';
   try {
     await loadGenAI();
-    const imgB64 = compositeToB64();
-    const arrowDesc = S.arrows.map((a,i)=>`Arrow ${i+1}: delta=${a.delta||'not specified'}, note="${a.note||'none'}"`).join('\n');
-    const dimSummary = S.dimensions.map(d=>{
+    const imgB64=compositeToB64();
+    const arrowDesc=S.arrows.map((a,i)=>`Arrow ${i+1}: delta=${a.delta||'not specified'}, note="${a.note||'none'}"`).join('\n');
+    const dimSummary=S.dimensions.map(d=>{
       const r=S.cpkResults[d.id];
       return {id:d.id,label:d.label,nominal:d.nominal,usl:d.usl,lsl:d.lsl,unit:d.unit,tolerance:d.tolerance,
         currentMean:r?.mean??d.nominal,currentStdDev:r?.stdDev??(d.usl-d.lsl)/6,currentCpk:r?.cpk??null};
     });
-    const ai = new GoogleGenAI({apiKey:key});
-    const parts=[{
-      text:`You are an expert mold engineering consultant specializing in plastic injection molding.\n\nThe attached image is a 2D technical drawing with colored arrows drawn by the user indicating where they want to make mold modifications.\n\nArrow annotations:\n${arrowDesc}\n\nCurrent dimension data:\n${JSON.stringify(dimSummary,null,2)}\n\nPlease:\n1. Identify which part features the arrows are pointing to\n2. Determine which dimensions are geometrically/functionally affected\n3. For each affected dimension, calculate predicted new nominal, predicted process mean shift, and predicted Cpk (assume same std dev)\n4. Determine if each change improves or degrades quality\n\nReturn JSON with Korean explanation (2-3 sentences) and results array for affected dimensions only.`
-    }];
-    if (imgB64) parts.push({inlineData:{mimeType:'image/png',data:imgB64}});
-    const resp = await ai.models.generateContent({
+    const ai=new GoogleGenAI({apiKey:key});
+    const parts=[{text:`You are an expert mold engineering consultant specializing in plastic injection molding.
+
+The attached image shows a 2D technical drawing with colored arrows indicating mold modification points.
+
+Arrow annotations:
+${arrowDesc}
+
+Current dimension data:
+${JSON.stringify(dimSummary,null,2)}
+
+Analyze which dimensions are affected. For each affected dimension calculate predicted new nominal, predicted process mean shift, and predicted Cpk (assume same std dev).
+
+IMPORTANT: Use the exact id values from the dimension data above as dimId. Do not invent new ids.
+
+Return JSON with Korean explanation (2-3 sentences) and results array for affected dimensions only.`}];
+    if(imgB64) parts.push({inlineData:{mimeType:'image/png',data:imgB64}});
+    const resp=await ai.models.generateContent({
       model:'gemini-2.5-pro',
       contents:[{parts}],
       config:{
         responseMimeType:'application/json',
-        responseSchema:{
-          type:'object',
-          properties:{
-            explanation:{type:'string'},
-            results:{type:'array',items:{type:'object',
-              properties:{dimId:{type:'string'},label:{type:'string'},originalNominal:{type:'number'},predictedNominal:{type:'number'},delta:{type:'number'},predictedMean:{type:'number'},predictedCpk:{type:'number'},originalCpk:{type:'number'},impact:{type:'string'}},
-              required:['dimId','label','originalNominal','predictedNominal','delta','predictedMean','predictedCpk','originalCpk','impact']}}
-          },required:['explanation','results']
-        }
+        responseSchema:{type:'object',properties:{
+          explanation:{type:'string'},
+          results:{type:'array',items:{type:'object',
+            properties:{dimId:{type:'string'},label:{type:'string'},originalNominal:{type:'number'},predictedNominal:{type:'number'},delta:{type:'number'},predictedMean:{type:'number'},predictedCpk:{type:'number'},originalCpk:{type:'number'},impact:{type:'string'}},
+            required:['dimId','label','originalNominal','predictedNominal','delta','predictedMean','predictedCpk','originalCpk','impact']}}
+        },required:['explanation','results']}
       }
     });
     const parsed=JSON.parse(resp.text||'{}');
@@ -1078,20 +1082,18 @@ async function runSimulation() {
     renderSimResults();
     updateNavState();
     goStage('simulate');
-  } catch(err){ showError(err.message||'시뮬레이션 오류'); }
-  finally { btn.textContent='🔬  영향 분석 실행'; btn.disabled=false; }
+  }catch(err){showError(err.message||'시뮬레이션 오류');}
+  finally{btn.textContent='🔬  영향 분석 실행';btn.disabled=false;}
 }
 
-// ── Sim results UI ────────────────────────────────────────────────────────────
+// plan 항목5: renderSimResults에 escape 및 dimId 폴백 적용
 function renderSimResults() {
   const el=document.getElementById('simContent');
   const improved=S.simResults.filter(s=>s.impact==='improved').length;
   const degraded=S.simResults.filter(s=>s.impact==='degraded').length;
-
   let html='';
 
-  // Arrow summary
-  if (S.arrows.length) {
+  if(S.arrows.length){
     html+=`<div class="card card-pad" style="border-color:#8b5cf633;background:#8b5cf606">
       <div style="font-size:8px;color:#8b5cf6;letter-spacing:2px;margin-bottom:10px">마킹된 수정 포인트</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -1099,73 +1101,61 @@ function renderSimResults() {
         <div style="background:#1e293b;border-radius:8px;padding:6px 12px;display:flex;align-items:center;gap:7px;border:1px solid ${a.color}44">
           <div style="width:8px;height:8px;border-radius:50%;background:${a.color}"></div>
           <span style="font-size:10px;color:#e2e8f0">화살표 ${i+1}</span>
-          ${a.delta?`<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${a.delta}</span>`:''}
-          ${a.note?`<span style="font-size:9px;color:#64748b">${a.note}</span>`:''}
+          ${a.delta?`<span class="badge" style="background:${a.color}1a;color:${a.color};border:1px solid ${a.color}44">${esc(a.delta)}</span>`:''}
+          ${a.note?`<span style="font-size:9px;color:#64748b">${esc(a.note)}</span>`:''}
         </div>`).join('')}
       </div>
     </div>`;
   }
-
-  // AI explanation
-  if (S.simExplanation) {
+  if(S.simExplanation){
     html+=`<div class="card card-pad" style="border-color:#06b6d433;background:#06b6d406">
       <div style="font-size:8px;color:#06b6d4;letter-spacing:2px;margin-bottom:6px">AI 분석</div>
-      <div style="font-size:11px;color:#64748b;line-height:1.7">${S.simExplanation}</div>
+      <div style="font-size:11px;color:#64748b;line-height:1.7">${esc(S.simExplanation)}</div>
     </div>`;
   }
-
-  // Summary stats
   html+=`<div class="sim-summary">
     ${[['영향 치수',S.simResults.length+'개','#60a5fa'],['개선 예상',improved+'개','#10b981'],['악화 우려',degraded+'개','#ef4444']].map(([l,v,c])=>`
-    <div class="sim-stat-card" style="border:1px solid ${c}22">
-      <div class="sim-stat-lbl">${l}</div>
-      <div class="sim-stat-val" style="color:${c}">${v}</div>
-    </div>`).join('')}
+    <div class="sim-stat-card" style="border:1px solid ${c}22"><div class="sim-stat-lbl">${l}</div><div class="sim-stat-val" style="color:${c}">${v}</div></div>`).join('')}
   </div>`;
 
-  // Per-dimension cards
   S.simResults.forEach(s=>{
+    // plan 항목5: dimId 불일치 폴백 — s.label 우선 사용
     const dim=S.dimensions.find(d=>d.id===s.dimId);
+    const unit=dim?.unit||'mm';
+    const displayLabel=esc(s.label); // AI 반환 label 우선
     const ic=s.impact==='improved'?'#10b981':s.impact==='degraded'?'#ef4444':'#64748b';
     const impactLabel=s.impact==='improved'?'↑ 개선':s.impact==='degraded'?'↓ 악화':'→ 중립';
     const cpkBefore=s.originalCpk, cpkAfter=s.predictedCpk;
-    const pBefore=Math.min(100,(cpkBefore/2)*100), pAfter=Math.min(100,(cpkAfter/2)*100);
     html+=`
     <div class="sim-result-card" style="border:1px solid ${ic}33">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
         <div style="display:flex;align-items:center;gap:10px">
-          <span style="font-size:14px;font-weight:700;color:#f1f5f9">${s.label}</span>
+          <span style="font-size:14px;font-weight:700;color:#f1f5f9">${displayLabel}</span>
           <span class="badge" style="background:${ic}1a;color:${ic};border:1px solid ${ic}44">${impactLabel}</span>
         </div>
         <div style="text-align:right">
           <div style="font-size:8px;color:#334155;letter-spacing:1px">DELTA</div>
           <div style="font-size:22px;font-weight:900;letter-spacing:-1px;color:${s.delta>0?'#10b981':s.delta<0?'#ef4444':'#475569'}">
-            ${s.delta>0?'+':''}${s.delta.toFixed(3)}${dim?.unit||'mm'}
+            ${s.delta>0?'+':''}${s.delta.toFixed(3)}${unit}
           </div>
         </div>
       </div>
       <div class="sim-vals">
         ${[['수정 전 기준값',s.originalNominal.toFixed(3),'#475569'],['수정 후 기준값',s.predictedNominal.toFixed(3),'#60a5fa'],['예측 평균',s.predictedMean.toFixed(4),'#fbbf24']].map(([l,v,c])=>`
-        <div class="sim-val-box">
-          <div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">${l}</div>
-          <div style="font-size:14px;font-weight:700;color:${c}">${v}</div>
-        </div>`).join('')}
+        <div class="sim-val-box"><div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:4px">${l}</div>
+        <div style="font-size:14px;font-weight:700;color:${c}">${v}</div></div>`).join('')}
       </div>
       <div class="sim-cpk-grid">
         <div class="sim-cpk-box">
           <div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:8px">수정 전 Cpk</div>
-          <div class="cpk-bar">
-            <div class="cpk-bar-track"><div class="cpk-bar-fill" style="width:${pBefore}%;background:${cpkColor(cpkBefore)}"></div></div>
-            <span class="cpk-bar-val" style="color:${cpkColor(cpkBefore)}">${cpkBefore.toFixed(2)}</span>
-          </div>
+          <div class="cpk-bar"><div class="cpk-bar-track"><div class="cpk-bar-fill" style="width:${Math.min(100,(cpkBefore/2)*100)}%;background:${cpkColor(cpkBefore)}"></div></div>
+          <span class="cpk-bar-val" style="color:${cpkColor(cpkBefore)}">${cpkBefore.toFixed(2)}</span></div>
           <div style="font-size:9px;color:#64748b;margin-top:6px;font-weight:700">${cpkLabel(cpkBefore)}</div>
         </div>
         <div class="sim-cpk-box" style="border:1px solid ${ic}33">
           <div style="font-size:8px;color:#334155;letter-spacing:1px;margin-bottom:8px">수정 후 예측 Cpk</div>
-          <div class="cpk-bar">
-            <div class="cpk-bar-track"><div class="cpk-bar-fill" style="width:${pAfter}%;background:${cpkColor(cpkAfter)}"></div></div>
-            <span class="cpk-bar-val" style="color:${cpkColor(cpkAfter)}">${cpkAfter.toFixed(2)}</span>
-          </div>
+          <div class="cpk-bar"><div class="cpk-bar-track"><div class="cpk-bar-fill" style="width:${Math.min(100,(cpkAfter/2)*100)}%;background:${cpkColor(cpkAfter)}"></div></div>
+          <span class="cpk-bar-val" style="color:${cpkColor(cpkAfter)}">${cpkAfter.toFixed(2)}</span></div>
           <div style="font-size:9px;color:${ic};margin-top:6px;font-weight:700">
             ${cpkAfter>cpkBefore?'+':''}${(cpkAfter-cpkBefore).toFixed(3)} 변화 예상
           </div>
@@ -1174,62 +1164,50 @@ function renderSimResults() {
     </div>`;
   });
 
-  // Re-run
   html+=`<div class="card card-pad">
     <div style="font-size:9px;color:#334155;letter-spacing:2px;margin-bottom:8px">다른 시나리오 분석</div>
     <p style="font-size:11px;color:#64748b;line-height:1.6;margin-bottom:12px">도면 탭에서 화살표를 수정하거나 새로 추가한 후 분석을 다시 실행하세요.</p>
     <button class="btn btn-purple" onclick="goStage('upload')">← 도면으로 돌아가기</button>
   </div>`;
-
   el.innerHTML=html;
 }
 
 // ── Excel export ──────────────────────────────────────────────────────────────
 function exportExcel() {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
-    S.dimensions.map(d=>({치수명:d.label,기준값:d.nominal,공차:d.tolerance,USL:d.usl,LSL:d.lsl,단위:d.unit}))
-  ),'도면 Spec');
-  if (S.measurements.length) {
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
-      S.measurements.map((row,i)=>{const o={시료번호:i+1};S.dimensions.forEach(d=>{o[d.label]=row[d.id]});return o;})
-    ),'측정 데이터');
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
+    S.dimensions.map(d=>({치수명:d.label,기준값:d.nominal,공차:d.tolerance,USL:d.usl,LSL:d.lsl,단위:d.unit}))),'도면 Spec');
+  if(S.measurements.length){
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
+      S.measurements.map((row,i)=>{const o={시료번호:i+1};S.dimensions.forEach(d=>{o[d.label]=row[d.id]});return o;})),'측정 데이터');
   }
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
     S.dimensions.map(d=>{const r=S.cpkResults[d.id];return{치수명:d.label,기준값:d.nominal,USL:d.usl,LSL:d.lsl,
       평균:r?r.mean.toFixed(4):'-',표준편차:r?r.stdDev.toFixed(4):'-',Cp:r?r.cp.toFixed(3):'-',
-      Cpk:r?r.cpk.toFixed(3):'-',불량수:r?r.outOfSpec:'-',판정:r?cpkLabel(r.cpk):'-'};})
-  ),'CPK 분석');
-  if (S.simResults.length) {
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+      Cpk:r?r.cpk.toFixed(3):'-',불량수:r?r.outOfSpec:'-',판정:r?cpkLabel(r.cpk):'-'};
+    })),'CPK 분석');
+  if(S.simResults.length){
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
       S.simResults.map(s=>({'치수명':s.label,'수정전 기준값':s.originalNominal,'수정후 기준값':s.predictedNominal,
         '변화량':s.delta,'예측평균':s.predictedMean.toFixed(4),'수정전Cpk':s.originalCpk.toFixed(3),
         '수정후Cpk':s.predictedCpk.toFixed(3),'영향':s.impact==='improved'?'개선':s.impact==='degraded'?'악화':'중립'}))
     ),'수정 시뮬레이션');
   }
-  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.href=URL.createObjectURL(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=`CPK_분석.xlsx`; a.click();
 }
 
 // ── API Key modal ─────────────────────────────────────────────────────────────
-function openApiModal() {
-  document.getElementById('apiKeyInput').value=S.apiKey;
-  document.getElementById('apiModal').style.display='flex';
-}
-function closeApiModal() { document.getElementById('apiModal').style.display='none'; }
-function saveApiKey() {
-  S.apiKey=document.getElementById('apiKeyInput').value.trim();
-  localStorage.setItem('cpk_gemini_key',S.apiKey);
-  closeApiModal();
-}
+function openApiModal(){document.getElementById('apiKeyInput').value=S.apiKey;document.getElementById('apiModal').style.display='flex';}
+function closeApiModal(){document.getElementById('apiModal').style.display='none';}
+function saveApiKey(){S.apiKey=document.getElementById('apiKeyInput').value.trim();localStorage.setItem('cpk_gemini_key',S.apiKey);closeApiModal();}
 
-// ── Utilities ─────────────────────────────────────────────────────────────────
-function fileToB64(file) {
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function fileToB64(file){
   return new Promise((res,rej)=>{
-    const r=new FileReader(); r.readAsDataURL(file);
-    r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej;
+    const r=new FileReader();r.readAsDataURL(file);
+    r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;
   });
 }
 </script>
